@@ -9,7 +9,7 @@ const PERFORMANCE_OPTIONS = [
   ['detailedTimeline', 'Detailed track timeline']
 ];
 
-const ButterVisualizer = ({ leftAudioNode, rightAudioNode, settings, onSettingChange }) => {
+const ButterVisualizer = ({ settings, onSettingChange }) => {
   const [settingsOpen, setSettingsOpen] = React.useState(false);
   const [currentPresetName, setCurrentPresetName] = React.useState('');
   const [visualizerError, setVisualizerError] = React.useState('');
@@ -89,45 +89,18 @@ const ButterVisualizer = ({ leftAudioNode, rightAudioNode, settings, onSettingCh
     }
   }, [backgroundEnabled]);
 
-  // This is an analysis-only branch. Disconnect only the exact merger destination,
-  // NEVER all outputs of a deck analyser (its other output supplies audible gain/EQ).
+  // Analyse the audience mix after channel/crossfader/master gain, including samples.
+  // Butterchurn disconnects only its own input destination, preserving audible outputs.
   React.useEffect(() => {
     if (!backgroundEnabled || !visualizerRef.current) return;
-    const audioContext = window.dj.audio.getAudioContext();
     const visualizer = visualizerRef.current;
-    const merger = audioContext.createChannelMerger(2);
-    const analyser = audioContext.createAnalyser();
-    analyser.fftSize = 2048;
-    const oscillator = audioContext.createOscillator();
-    oscillator.type = 'sine';
-    oscillator.frequency.value = 440;
-    const gain = audioContext.createGain();
-    const hasRealAudio = leftAudioNode || rightAudioNode;
-    gain.gain.value = hasRealAudio ? 0.0001 : 0.001;
-    oscillator.connect(gain);
-    gain.connect(merger, 0, 0);
-    gain.connect(merger, 0, 1);
-    if (leftAudioNode) leftAudioNode.connect(merger, 0, 0);
-    if (rightAudioNode) rightAudioNode.connect(merger, 0, 1);
-    merger.connect(analyser);
-    visualizer.connectAudio(analyser);
-    oscillator.start();
+    const master = window.dj.getOutputRouter().master;
+    visualizer.connectAudio(master);
 
     return () => {
-      if (leftAudioNode) {
-        try { leftAudioNode.disconnect(merger); } catch (error) { /* Track already replaced. */ }
-      }
-      if (rightAudioNode) {
-        try { rightAudioNode.disconnect(merger); } catch (error) { /* Track already replaced. */ }
-      }
-      visualizer.disconnectAudio(analyser);
-      merger.disconnect();
-      analyser.disconnect();
-      oscillator.stop();
-      oscillator.disconnect();
-      gain.disconnect();
+      visualizer.disconnectAudio(master);
     };
-  }, [backgroundEnabled, leftAudioNode, rightAudioNode]);
+  }, [backgroundEnabled]);
 
   React.useEffect(() => {
     if (!settingsOpen) return;

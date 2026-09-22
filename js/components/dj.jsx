@@ -359,8 +359,6 @@ const App = () => {
             <ButterVisualizer
               settings={settings}
               onSettingChange={changeSetting}
-              leftAudioNode={leftAnalyzer}
-              rightAudioNode={rightAnalyzer}
             />
           )}
         </footer>
