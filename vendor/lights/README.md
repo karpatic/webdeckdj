@@ -8,4 +8,4 @@ WebDeckDJ serves these assets itself. The controller does not need to be open.
 
 Edit the library in Lights. Run `npm run generate:effects` there if the effect metadata changed, followed by `npm run build` and `npm test`. In WebDeckDJ run `node scripts/sync-lights-music.mjs` to refresh the snapshot. The same command with `--check` compares each file byte for byte. Set `LIGHTS_DIR` if your repos are not siblings. Run the Lights tests described in the [DJ readme](../../readme.md) after refreshing.
 
-The sync script leaves the renderer alone. For firmware changes rebuild it in Lights and copy the engine, WebAssembly file and license together. The source fingerprint at import was `769e695019e6f014b1934699cc8cd97a12a3aacebdd08c8d5906fb4b66e4648a`.
+The sync script leaves the renderer alone. For firmware changes rebuild it in Lights and copy the engine, WebAssembly file and license together. The source fingerprint at import was `9a7b693e240d43d60a551f395d14bbef51bad8b0edbeea7dcdc32f79ce2ef96e`.

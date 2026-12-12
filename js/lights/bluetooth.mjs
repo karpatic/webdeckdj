@@ -5,6 +5,7 @@ import { createHitWindow } from '../../vendor/lights/music/analyzer.mjs';
 import { sameEffects, sameControls, keepAttacks } from '../../vendor/lights/music/continuity.mjs';
 import { createSweepClock } from '../../vendor/lights/music/legacy.mjs';
 import { normalizePattern } from '../../vendor/lights/music/codec.mjs';
+import { createSceneEdits } from '../../vendor/lights/music/edits.mjs';
 import { mapping, renderFrame, changes } from './output.mjs';
 const SERVICE = '4fafc201-1fb5-459e-8fcc-c5c9c3319123';
 const COMMAND = 'beb5483e-36e1-4688-b7f5-ea07361b2623';
@@ -62,6 +63,7 @@ function readProfile(value) {
     Number.isInteger(caps.scene[1]) && caps.scene[2] === 512 && state.maxCurrent <= 50000 &&
     ['RGB','RBG','GRB','GBR','BRG','BGR'].includes(state.colorOrder) ? Math.min(caps.scene[1], 6) : 0;
   return {
+    edits: caps.edits === 1 && live && sceneLimit > 0,
     sceneLimit, pixelPin: caps.pixelPin, currentCeiling: caps.currentCeiling, maxCurrent: state.maxCurrent, colorOrder: state.colorOrder,
     mode: state.lightMode, count: state.ledCount, maxCount, base: state.brightness, pattern,
     live, instant: !live && state.lightMode !== 'static'
@@ -216,6 +218,7 @@ export function createStripLink(onChange, bluetooth = navigator.bluetooth) {
         session.info = await service.getCharacteristic(INFO);
         const profile = readProfile(await session.info.readValue());
         if (session !== current) return;
+        if (profile.edits) session.edits = createSceneEdits();
         session.resume = interruptedFrame(interrupted.get(device.id), profile);
         if (!session.resume) interrupted.delete(device.id);
         if (!profile.base && !session.resume) {
@@ -314,7 +317,11 @@ export function createStripLink(onChange, bluetooth = navigator.bluetooth) {
     const profile = session.confirmed.profile;
     if (profile.live) command.live = 1;
     else if (patch.lightMode || patch.ledCount || profile.instant) command.transition = [0, 0];
-    const data = encoder.encode(JSON.stringify(command));
+    // Keep the full scene for receipt verification. A retry or a final
+    // restore always reasserts it, even if a compact write was attempted.
+    const compact = session.edits && patch.scene && !verifying && session.phase === 'sending';
+    const wire = compact ? session.edits.encode(command) : command;
+    const data = encoder.encode(JSON.stringify(wire));
     if (data.byteLength > 512) throw new Error('Effect exceeds the firmware command limit.');
     const ack = new Promise(resolve => {
       session.pending = {
@@ -338,6 +345,7 @@ export function createStripLink(onChange, bluetooth = navigator.bluetooth) {
       if (error === VERIFY_SCENE) return await write(session, patch, true);
       if (error === 'busy' && !verifying) return false;
       if (error) throw new Error('Strip rejected the change (' + error + ').');
+      session.edits?.applied(command, wire);
       return true;
     } finally {
       session.pending = null;

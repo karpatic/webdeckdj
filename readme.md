@@ -65,7 +65,7 @@ WebDeckDJ remembers a confirmed length in this browser for the selected Bluetoot
 
 WebDeckDJ controls one protocol 2 board directly. The ESP32 holds the current configuration in RAM. The standalone Lights app manages saved presets in its own browser storage. WebDeckDJ's audio mapping lasts for the current panel session. WebDeckDJ leaves pin, color order and current limits unchanged.
 
-Audio sampling targets 40 Hz. The writer keeps one command in flight and sends the newest values when the Bluetooth write and firmware acknowledgment complete. Flat effects use changed absolute parameters. Full scene updates are capped at 10 Hz and echo the receiving board's own hardware settings as required by the schema. Brightness-only deltas do not spend that scene budget. The board runs the animations locally.
+Audio sampling targets 40 Hz. The writer keeps one command in flight and sends the newest values when the Bluetooth write and firmware acknowledgment complete. Flat effects use changed absolute parameters. Layered updates are capped at 10 Hz. The first scene includes the board's own hardware settings. A board advertising `edits: 1` can then take just the changed layers. Other boards keep receiving full scenes. Brightness-only changes do not spend that scene budget. The board runs the animations locally.
 
 If a write is still pending, each frequency band remembers its strongest unsent attack for up to 150 ms. Level, Flow and Step keep their newest values. Loading the hidden side preserves pending attacks on the playing side. A new foreground pattern clears old hits.
 

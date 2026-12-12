@@ -581,6 +581,41 @@ test('a busy response keeps the rejected attack but uses the newest motion on re
 
 const layeredStrip = live => ({state: shortStrip(), live, scene: [2,6,512], registry: 1});
 
+test('compact scene edits keep the 10 Hz budget and reference the last accepted definition', async t => {
+  const {examples, blendExamples} = await import('../vendor/lights/music/examples.mjs');
+  let now = 0;
+  t.mock.method(performance, 'now', () => now);
+  const {link, writes, reply} = fixture({...layeredStrip(1), edits: 1});
+  await link.connect({...examples[1], field: 'mix'});
+  assert.ok(writes[0].scene);
+  await reply();
+  now = 100;
+  link.update(1, {bass: {flow: 1}});
+  assert.deepEqual(writes[1], {id: writes[1].id, live: 1, edits: [writes[0].id, [1, 100, 78, 72, 70]]});
+  now = 125;
+  link.update(1, {});
+  await reply();
+  assert.equal(writes.length, 2);
+  now = 200;
+  link.update(1, {});
+  assert.deepEqual(writes[2].edits, [writes[0].id, [1, 100, 78, 21, 70]]);
+  const {pattern, mix} = blendExamples[0];
+  now = 300;
+  link.configure(pattern, 'mix', mix);
+  assert.equal(writes.length, 3, 'the replacement waits for the edit receipt');
+  await reply();
+  assert.ok(writes[3].scene);
+  await reply();
+  now = 400;
+  link.update(1, {bass: {level: 1}, mids: {level: 1}, highs: {level: 1}});
+  const {colorOne, colorTwo, colorThree} = pattern.scene.layers[0];
+  assert.equal(writes[4].edits[0], writes[3].id);
+  assert.deepEqual(writes[4].edits[1], [1, 100, 100, 50, 75, colorOne, colorTwo, colorThree]);
+  link.disconnect();
+  await reply();
+  await reply();
+});
+
 test('Depth edits and layer fades keep unsent attacks on the same musical phrase', async t => {
   const {examples} = await import('../vendor/lights/music/examples.mjs');
   const {pattern, mix} = examples[1];

@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const source = resolve(root, process.env.LIGHTS_DIR || '../lights', 'music');
 const dest = resolve(root, 'vendor/lights/music');
-const modules = ['analyzer', 'blend', 'blend-ui', 'catalog', 'codec', 'continuity', 'cue', 'editor', 'examples', 'index', 'legacy', 'mapping', 'pair', 'recipes', 'registry'];
+const modules = ['analyzer', 'blend', 'blend-ui', 'catalog', 'codec', 'continuity', 'cue', 'editor', 'edits', 'examples', 'index', 'legacy', 'mapping', 'pair', 'recipes', 'registry'];
 const files = modules.map(name => name + '.mjs').concat('editor.css');
 const check = process.argv.includes('--check');
 if (!check) await mkdir(dest, { recursive: true });
