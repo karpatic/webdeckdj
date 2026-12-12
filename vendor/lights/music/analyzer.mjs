@@ -113,11 +113,17 @@ export function envelope() {
 
 // Input is one full AnalyserNode frequency frame, dt in seconds. Returned
 // frames are independent snapshots, safe to retain across asynchronous writes.
-export function createSignals(sampleRate, fftSize) {
+// An optional input stage can turn raw band magnitudes into fractions of
+// the reference level. Direct sources (including DJ faders) bypass it.
+export function createSignals(sampleRate, fftSize, condition) {
   const [lo, mid, hi, end] = edges.map(hz => Math.min(fftSize / 2, Math.ceil(hz * fftSize / sampleRate)));
   // Fixed spectral magnitudes calibrated in Web Audio with the three DJ
   // examples and Window Seat. Convert to per-bin RMS for this FFT size.
-  const band = (magnitude, count) => follower(magnitude / Math.sqrt(Math.max(1, count)));
+  const band = (magnitude, count) => {
+    const reference = magnitude / Math.sqrt(Math.max(1, count));
+    const follow = follower(reference);
+    return (power, dt, level) => follow(level == null ? rms(power, count) : level * reference, dt);
+  };
   const bass = band(0.10, mid - lo), mids = band(0.043, hi - mid);
   const highs = band(0.025, end - hi), all = band(0.11, end - lo);
   return (bins, seconds) => {
@@ -125,23 +131,26 @@ export function createSignals(sampleRate, fftSize) {
     const a = sumPower(bins, lo, mid);
     const b = sumPower(bins, mid, hi);
     const c = sumPower(bins, hi, end);
+    const input = condition?.({
+      bass: Math.sqrt(a), mids: Math.sqrt(b), highs: Math.sqrt(c), all: Math.sqrt(a + b + c)
+    }, dt);
     return {
-      bass: bass(rms(a, mid - lo), dt),
-      mids: mids(rms(b, hi - mid), dt),
-      highs: highs(rms(c, end - hi), dt),
-      all: all(rms(a + b + c, end - lo), dt)
+      bass: bass(a, dt, input?.bass),
+      mids: mids(b, dt, input?.mids),
+      highs: highs(c, dt, input?.highs),
+      all: all(a + b + c, dt, input?.all)
     };
   };
 }
 
 // The caller owns the audio graph and sampling timer. now is monotonic ms.
-export function createAnalyzer(node) {
+export function createAnalyzer(node, condition) {
   const rate = node.context.sampleRate;
   // Keep the window near 44 ms for both ordinary and high-rate audio.
   node.fftSize = 2 ** Math.round(Math.log2(rate * 0.044));
   node.smoothingTimeConstant = 0.2;
   const bins = new Float32Array(node.frequencyBinCount);
-  const analyze = createSignals(rate, node.fftSize);
+  const analyze = createSignals(rate, node.fftSize, condition);
   let previous;
   return now => {
     node.getFloatFrequencyData(bins);
