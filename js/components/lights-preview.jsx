@@ -290,6 +290,7 @@ const LightsPreview = ({ hasTrack, lightFader }) => {
     details = `Music Strip · ${device.appliedCount} LEDs · ${stripLabel}`;
     if (mix) details += mix.routes.length === 1 ? ' · 1 audio route' : ' · ' + mix.routes.length + ' audio routes';
     else details += ` · ${fieldLabel} up to ${max}%`;
+    if (editing && pattern?.scene) details += profile.edits ? ' · Compact layer updates' : ' · Full scene updates';
     if (!pattern) details += ' · Sample colors in preview';
     if (profile.recovered) details += ' · Recovered after dropout';
     if (!profile.live) details += ' · Compatibility mode';

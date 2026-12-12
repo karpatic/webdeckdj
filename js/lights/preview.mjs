@@ -38,14 +38,17 @@ function draw(canvas, context, pixels) {
   const step = width / pixels.length;
   const radius = Math.min(step * 0.37, height * 0.4, 7.5);
   context.shadowBlur = radius * 1.8;
-  pixels.forEach((rgb, i) => {
-    const color = 'rgb(' + [gamma[rgb >> 16 & 255], gamma[rgb >> 8 & 255], gamma[rgb & 255]] + ')';
-    context.fillStyle = color;
-    context.shadowColor = color;
+  for (let i = 0; i < pixels.length; i++) {
+    const rgb = pixels[i];
+    if (i === 0 || rgb !== pixels[i - 1]) {
+      const color = 'rgb(' + gamma[rgb >> 16 & 255] + ',' + gamma[rgb >> 8 & 255] + ',' + gamma[rgb & 255] + ')';
+      context.fillStyle = color;
+      context.shadowColor = color;
+    }
     context.beginPath();
     context.arc((i + 0.5) * step, height / 2, radius, 0, 2 * Math.PI);
     context.fill();
-  });
+  }
 }
 
 export async function createPreview(canvas, master, signal, onLevel, onError, onSample) {
