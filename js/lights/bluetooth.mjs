@@ -162,7 +162,10 @@ export function createStripLink(onChange, bluetooth = navigator.bluetooth) {
 
   function release(session, message = '') {
     if (session !== current) return;
-    if (!disposed && message && session.device?.id && session.phase !== 'connecting' && needsRecovery(session)) {
+    // At zero depth or a full peak the strip can match the dry settings
+    // exactly. The selected audio route still belongs to this performance.
+    const keepRoute = session.phase === 'sending' && session.confirmed.field !== 'brightness';
+    if (!disposed && message && session.device?.id && session.phase !== 'connecting' && (keepRoute || needsRecovery(session))) {
       // Until the first write succeeds, another dropout can still leave the
       // previous quiet frame on the same strip. Retain its original ceiling.
       const last = session.first && session.resume ? session.resume : session.confirmed;

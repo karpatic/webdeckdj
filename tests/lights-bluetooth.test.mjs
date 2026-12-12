@@ -362,6 +362,34 @@ test('dropouts never turn a matching quiet frame into a new dry ceiling', async 
   }
 });
 
+test('a dropout at the dry setting keeps the selected route on the same strip', async () => {
+  const mix = {depth: 0, sensitivity: 100, routes: [
+    {band: 'mids', shape: 'level', field: 'speed', layer: 0, amount: 100}
+  ]};
+  for (const field of ['mix', 'speed']) {
+    const hardware = {...shortStrip(), lightMode: 'plasma', speed: 60, intensity: 45};
+    const {link, device, state, writes, reply} = fixture({state: hardware, live: 1});
+    device.id = 'short-strip';
+    link.update(1, {mids: {level: 0.5}});
+    await link.connect({field, mix});
+    await reply();
+    device.gatt.disconnect();
+    link.update(0.25, {mids: {level: 0.5}});
+    await link.connect();
+    assert.equal(state().field, field);
+    await reply();
+    if (field === 'mix') {
+      assert.deepEqual(state().mix, mix);
+      link.configure(null, 'mix', {...state().mix, depth: 100});
+      await reply();
+    }
+    assert.equal(writes.at(-1).speed, field === 'mix' ? 30 : 15);
+    link.disconnect();
+    assert.equal(writes.at(-1).speed, 60);
+    await reply();
+  }
+});
+
 test('unrelated strips and edited presets never inherit the previous ceiling or override a blackout', async () => {
   for (const change of ['device','color','count','power','order']) {
     const hardware = shortStrip();
