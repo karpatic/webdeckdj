@@ -1,0 +1,1148 @@
+@media (max-width: 1023px), (max-height: 540px) {
+  .dj-app .wd-search {
+    font-size: 16px;
+  }
+  .dj-app .deck-row .card-body,
+  .dj-app .deck-row .card > .card-body {
+    padding-block: 0;
+  }
+  .dj-app .rotary-control,
+  .dj-app .deck-row .rotary-field .rotary-control,
+  .dj-app .monitor-controls .rotary-field .rotary-control {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    box-sizing: border-box;
+    border: 4px solid transparent;
+    background: linear-gradient(160deg, #424f60, #202938 78%) padding-box;
+    box-shadow: none;
+  }
+  .dj-app .rotary-control::before {
+    inset: -3px;
+    background: conic-gradient(from 225deg, #7f8fa7 0deg 270deg, transparent 270deg);
+    mask: radial-gradient(closest-side, transparent 92%, black 93%);
+  }
+  .dj-app .rotary-control:focus-visible,
+  .dj-app .rotary-control:hover {
+    outline-offset: -2px;
+  }
+  .dj-app .deck-row .rotary-field.is-killed .rotary-control {
+    background: linear-gradient(#7c3139, #371420) padding-box;
+  }
+  .dj-app .deck-row .deck-fx-knobs .rotary-field.is-killed .rotary-control {
+    background: linear-gradient(#176369, #172d34) padding-box;
+    border-color: transparent;
+  }
+  .dj-app .deck-row .deck-fx-knobs .rotary-field.is-killed .rotary-control:before {
+    background: conic-gradient(from 225deg, var(--tone) 0deg 270deg, transparent 270deg);
+  }
+  .dj-app .deck-live-visuals {
+    pointer-events: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    opacity: 0.39;
+    height: var(--head-h, 60px);
+  }
+  .dj-app .deck-row .card > .card-header > * {
+    position: relative;
+    z-index: 2;
+  }
+  .dj-app .deck-bpm-readout {
+    z-index: 2;
+  }
+  .dj-app .monitor-controls .rotary-field {
+    grid-template-columns: 44px auto;
+  }
+  .dj-app .wd-sync:not(:empty)::before {
+    padding: 1px 5px;
+    line-height: 1.2;
+    font-size: 9px;
+  }
+  .dj-app .track-preview-toggle,
+  .dj-app .eq-controls-B .track-preview-toggle {
+    inset: auto 0 0;
+    width: 100%;
+    font-size: 10px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    line-height: 1.2;
+    min-height: 22px;
+    display: flex;
+    align-items: end;
+    justify-content: center;
+    background: linear-gradient(transparent, #030a12eb 54%);
+    text-shadow: 0 1px 3px black;
+  }
+  .dj-app .crate-track-actions {
+    pointer-events: auto;
+  }
+  .dj-app .deck-row .loop-buttons button {
+    min-width: 0;
+    white-space: normal;
+    line-height: 1.1;
+  }
+  .dj-app .deck-row .loop-buttons .auto-loop-cycle {
+    white-space: nowrap;
+    font-size: 10px;
+    letter-spacing: -0.4px;
+  }
+  .dj-app .deck-row .volume-fader-slot {
+    margin-block: 0;
+  }
+  .dj-app .deck-row .wd-loop-warning {
+    max-height: var(--head-h);
+    overflow: auto;
+  }
+}
+/* Portrait phones. Four columns, with the scrolling preview occupying the inner end of the overview. */
+@media (max-width: 739px) and (min-height: 541px), (max-width: 519px) {
+  :root {
+    --gutter: clamp(1px, calc(3vw - 9px), 6px);
+    --extra: clamp(0px, calc(var(--room) - 568px), 272px);
+    --head-h: calc(53px + 0.118 * var(--extra));
+    --wave-h: calc(40px + 0.16 * var(--extra) - var(--lights-space, 0px));
+    --eq-h: calc(198px + 0.225 * var(--extra));
+    --beat-h: clamp(32px, calc(32px + 0.07 * var(--extra)), 44px);
+    --slot-gap: clamp(2px, calc(2px + 0.023 * var(--extra)), 7px);
+    --edge: clamp(1px, calc(0.027 * var(--extra)), 7px);
+    --badge: clamp(22px, 6.8vw, 33px);
+    --fader: clamp(30px, calc(20vw - 34px), 46px);
+    --loop: clamp(38px, 13.4vw, 73px);
+  }
+  .dj-app .deck-row {
+    gap: clamp(2px, calc(4vw - 11px), 7px);
+  }
+  .dj-app .deck-row .card,
+  .dj-app .shared-transport {
+    border-radius: 6px;
+  }
+  .dj-app .deck-row .card > .card-header {
+    display: grid !important;
+    grid-template-columns: var(--badge) minmax(0, 1fr);
+    grid-template-rows: 55% 45%;
+    gap: 0 5px;
+    height: var(--head-h);
+    padding: 0 6px;
+    border-radius: 5px;
+  }
+  .wd-deck-id {
+    height: var(--badge);
+    width: var(--badge);
+    font-size: clamp(14px, 4.1vw, 20px);
+    border-radius: 4px;
+  }
+  .wd-title {
+    gap: 0;
+  }
+  .wd-subline {
+    gap: 6px;
+    letter-spacing: 0;
+    font-size: clamp(8px, 2.45vw, 11px);
+    line-height: 1.3;
+  }
+  .wd-subline span:first-child {
+    font-size: inherit;
+    letter-spacing: 0.35px;
+  }
+  .wd-subline .wd-live::before {
+    width: 5px;
+    height: 5px;
+    margin-right: 3px;
+  }
+  .dj-app .deck-title {
+    font-size: clamp(11px, 3.15vw, 15px);
+    line-height: 1.25;
+  }
+  .dj-app .deck-bpm-readout,
+  .dj-app .wd-left {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 3px;
+    line-height: 1;
+    font-size: clamp(16px, 4.85vw, 23px);
+    letter-spacing: -0.045em;
+  }
+  .dj-app .deck-bpm-readout {
+    right: 6px;
+    top: calc(var(--head-h) * 0.765);
+  }
+  .dj-app .wd-left {
+    grid-column: 1/-1;
+    justify-self: start;
+  }
+  .dj-app .wd-left small {
+    font-size: 0;
+    letter-spacing: 0;
+  }
+  .dj-app .wd-left small::after {
+    content: "Left";
+  }
+  .dj-app .wd-left small::after,
+  .dj-app .deck-bpm-readout small {
+    font-size: clamp(8px, 2.25vw, 11px);
+    line-height: 1;
+    letter-spacing: 0.2px;
+    font-weight: 620;
+  }
+  .dj-app .deck-row .eq-controls {
+    grid-template-columns: var(--loop) minmax(45px, 1.15fr) minmax(45px, 1fr) var(--fader);
+    grid-template-rows: var(--wave-h) auto var(--eq-h);
+    grid-template-areas: "overview overview overview preview" "strip strip strip strip" "loops fx eq volume";
+  }
+  .dj-app .deck-row .eq-controls-B {
+    grid-template-columns: var(--fader) minmax(45px, 1fr) minmax(45px, 1.15fr) var(--loop);
+    grid-template-areas: "preview overview overview overview" "strip strip strip strip" "volume eq fx loops";
+  }
+  .dj-app .deck-row .eq-controls .deck-control-strip {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding: var(--edge) 3px;
+    border-bottom: 1px solid var(--line);
+  }
+  .dj-app .deck-row .eq-controls .pitch-control-group {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2px;
+  }
+  .dj-app .deck-row .deck-control-strip .rotary-field {
+    flex: 1 1 auto;
+    grid-template-columns: 44px auto;
+    gap: 0 3px;
+    width: auto;
+    justify-content: flex-start;
+  }
+  .dj-app .eq-controls-B .deck-control-strip .rotary-field {
+    justify-content: flex-end;
+  }
+  .dj-app .deck-row .deck-control-strip .rotary-field .eq-label,
+  .dj-app .deck-row .deck-control-strip .rotary-field .eq-value {
+    font-size: clamp(10px, 2.65vw, 12px);
+    line-height: 1.25;
+  }
+  .dj-app .pitch-step-buttons {
+    gap: 3px;
+  }
+  .dj-app .pitch-step-buttons .btn {
+    width: clamp(30px, 10vw, 50px);
+    min-width: 0;
+    height: min(42px, var(--beat-h));
+    padding: 0;
+  }
+  .dj-app .deck-beat-controls {
+    width: 100%;
+    gap: var(--slot-gap);
+  }
+  .dj-app .deck-bpm-control,
+  .dj-app .deck-bpm-stack,
+  .dj-app .bar-boxes,
+  .dj-app .bar-beats {
+    width: 100%;
+    min-width: 0;
+  }
+  .dj-app .bar-beats button {
+    flex: 1 1 0;
+    min-width: 0;
+    height: var(--beat-h);
+    padding: 0 1px;
+    font-size: clamp(11px, 3vw, 13px);
+  }
+  .dj-app .bar-boxes {
+    gap: 3px;
+    padding-inline: 1px;
+  }
+  .dj-app .bar-boxes > span,
+  .dj-app .bar-boxes > span:first-child {
+    width: 100%;
+    height: 5px;
+  }
+  .dj-app .deck-row .deck-fx-section,
+  .dj-app .deck-row .deck-eq-section {
+    display: grid;
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0;
+    gap: 0;
+    align-items: center;
+    position: relative;
+  }
+  .dj-app .deck-row .deck-fx-section .rotary-field,
+  .dj-app .deck-row .deck-eq-section .rotary-field {
+    height: auto;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 44px auto;
+    gap: 0;
+    justify-items: center;
+  }
+  .dj-app .deck-row .deck-eq-section .rotary-field .eq-label,
+  .dj-app .deck-row .deck-fx-section .rotary-field:before,
+  .dj-app .deck-row .deck-eq-section .rotary-field .eq-value,
+  .dj-app .deck-row .deck-fx-section .rotary-field.without-label .eq-value,
+  .dj-app .wd-effect > span {
+    font-size: clamp(9px, calc(9px + 0.013 * var(--extra)), 12px);
+    line-height: 1.13;
+    text-align: center;
+    letter-spacing: 0;
+  }
+  .dj-app .deck-row .deck-fx-knobs .rotary-field:before,
+  .dj-app .deck-row .deck-fx-knobs .rotary-field.is-killed:before {
+    display: none;
+  }
+  .dj-app .deck-row .deck-fx-knobs .eq-value,
+  .dj-app .deck-row .wd-effect {
+    display: contents;
+  }
+  .dj-app .wd-effect > span:first-child {
+    grid-area: 1/1;
+    color: var(--sub);
+    font-weight: 580;
+  }
+  .dj-app .wd-effect > span + span {
+    grid-area: 3/1;
+  }
+  .dj-app .wd-effect > span + span:before {
+    content: none;
+  }
+  .dj-app .deck-fx-knobs .rotary-field.is-killed .wd-effect > span + span {
+    color: var(--tone);
+  }
+  .dj-app .deck-row .rotary-field.is-killed .eq-value {
+    color: #ff9d9d;
+  }
+  .dj-app .shared-sample-control > small:not(:empty) {
+    position: absolute;
+    inset: auto 0 0;
+    background: #152233;
+    padding: 2px;
+    color: #edf3ff;
+    font-size: 9px;
+    line-height: 1.1;
+    pointer-events: none;
+  }
+  .dj-app .deck-row .loop-buttons {
+    gap: var(--slot-gap);
+    padding: 2px;
+    justify-content: center;
+  }
+  .dj-app .deck-row .loop-buttons:before {
+    font-size: 9px;
+    letter-spacing: 0.8px;
+    line-height: 1.1;
+  }
+  .dj-app .deck-row .loop-buttons .btn {
+    height: clamp(34px, calc(34px + 0.065 * var(--extra)), 46px);
+    padding: 0 1px;
+    font-size: clamp(10px, 2.85vw, 13px);
+  }
+  .dj-app .deck-row .loop-buttons .auto-loop-cycle {
+    font-size: clamp(9px, 2.48vw, 12px);
+  }
+  .dj-app .loop-buttons .loop-status {
+    font-size: clamp(9px, 2.45vw, 11px);
+    line-height: 1.12;
+    letter-spacing: -0.2px;
+  }
+  .dj-app .loop-buttons:has([aria-pressed="true"])::before {
+    display: none;
+  }
+  .dj-app .deck-row .volume-fader {
+    padding: 7px 0 5px;
+    gap: 5px;
+  }
+  .dj-app .deck-row .volume-fader:after {
+    font-size: 9px;
+    letter-spacing: 0.5px;
+  }
+  .dj-app .deck-row .volume-fader-slot,
+  .dj-app .deck-row .dj-fader-vertical {
+    width: var(--fader);
+  }
+  .dj-app .dj-fader-vertical {
+    --handle-width: calc(var(--fader) - 5px);
+    --handle-margin: calc(4px - var(--handle-width)/2);
+  }
+  .dj-app .shared-transport {
+    margin: var(--edge) 0 8px !important;
+  }
+  .dj-app .shared-transport-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    gap: var(--slot-gap) 8px;
+    padding: var(--edge) 5px 0;
+  }
+  .dj-app .shared-play-button {
+    grid-row: 1;
+    min-width: 0;
+    padding: 0;
+    height: 46px;
+    font-size: 15px;
+  }
+  .dj-app .shared-crossfader {
+    grid-row: 3;
+    grid-column: 1/3;
+    width: 96%;
+  }
+  .dj-app .dj-fader-horizontal {
+    height: 44px;
+  }
+  .dj-app .shared-transport-row .cue-buttons {
+    grid-row: 2;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--slot-gap);
+  }
+  .dj-app .cue-buttons .btn {
+    font-size: 12px;
+    padding: 0 3px;
+    height: var(--beat-h);
+  }
+  .dj-app .monitor-controls {
+    min-height: 0;
+    padding: var(--edge) 4px 0;
+    gap: var(--slot-gap) 4px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .dj-app .monitor-controls button {
+    height: var(--beat-h);
+    min-height: 0;
+    padding: 0;
+    font-size: clamp(11px, 3vw, 13px);
+  }
+  .dj-app .monitor-controls .rotary-field {
+    margin: auto;
+    grid-template-columns: 44px auto;
+    column-gap: 4px;
+  }
+  .dj-app .monitor-controls .rotary-field:last-of-type {
+    padding-left: 0;
+    border: 0;
+  }
+  .dj-app .monitor-controls .rotary-field .eq-label,
+  .dj-app .monitor-controls .rotary-field .eq-value {
+    font-size: clamp(10px, 2.9vw, 13px);
+    line-height: 1.25;
+  }
+  .wd-phones {
+    display: none;
+  }
+  .dj-app .wd-sync {
+    min-height: 18px;
+    font-size: 10px;
+    padding: 2px 4px;
+    line-height: 1.22;
+  }
+  .dj-app .wd-sync:empty {
+    display: flex;
+  }
+}
+@media (max-width: 739px) and (max-height: 708px) and (min-height: 541px),
+  (max-height: 708px) and (max-width: 519px) {
+  .dj-app .shared-transport-row {
+    grid-template-columns: 1.24fr 1fr 1fr 1.24fr;
+    grid-template-rows: auto auto;
+    padding: var(--edge) 2px 0;
+    gap: 0 3px;
+  }
+  .dj-app .shared-transport-row .cue-buttons {
+    grid-row: 1;
+    display: flex;
+    flex-direction: row;
+    gap: 2px;
+  }
+  .dj-app .shared-transport-row .cue-buttons:first-child {
+    grid-column: 1;
+  }
+  .dj-app .shared-transport-row .cue-buttons:last-child {
+    grid-column: 4;
+  }
+  .dj-app .shared-play-button:first-of-type {
+    grid-column: 2;
+  }
+  .dj-app .shared-play-button:last-of-type {
+    grid-column: 3;
+  }
+  .dj-app .cue-buttons .btn,
+  .dj-app .shared-play-button {
+    height: calc(var(--beat-h) + 4px);
+    font-size: clamp(10px, 2.9vw, 13px);
+    border-radius: 5px;
+  }
+  .dj-app .cue-buttons .btn {
+    padding-inline: 1px;
+    flex: 1 1 auto;
+  }
+  .dj-app .shared-play-button:before {
+    border-left-width: 7px;
+    border-block-width: 5px;
+    margin-right: 3px;
+    vertical-align: -1px;
+  }
+  .dj-app .shared-play-button[aria-label^="Pause"]:before {
+    width: 7px;
+    border-inline-width: 3px;
+    height: 10px;
+  }
+  .dj-app .shared-crossfader {
+    grid-row: 2;
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 359px) {
+  .dj-app .deck-row .card > .card-header {
+    padding-inline: 3px;
+  }
+  .dj-app .deck-bpm-readout {
+    right: 3px;
+  }
+  .dj-app .deck-row .loop-buttons .auto-loop-cycle {
+    letter-spacing: -0.7px;
+  }
+  .dj-app .wd-subline {
+    gap: 4px;
+  }
+  .dj-app .deck-row .loop-buttons {
+    padding-inline: 1px;
+  }
+  .dj-app .wd-load .btn {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 359px) {
+  :root {
+    --loop: clamp(36px, calc(17vw - 18.4px), 43px);
+  }
+  .dj-app .deck-row .loop-buttons .auto-loop-cycle {
+    letter-spacing: -0.9px;
+  }
+  .dj-app .deck-row .loop-buttons .btn {
+    padding: 0;
+  }
+  .dj-app .deck-row .loop-buttons .loop-status {
+    font-size: 8px;
+  }
+  .dj-app .wd-left small::after,
+  .dj-app .deck-bpm-readout small {
+    font-size: 8px;
+  }
+}
+@media (max-width: 739px) and (max-height: 624px) {
+  .dj-app .deck-row .card > .card-header .wd-left {
+    align-items: center;
+  }
+  .dj-app .deck-bpm-readout {
+    align-items: center;
+  }
+  .dj-app .wd-left small {
+    line-height: 1;
+  }
+  .dj-app .loop-buttons:has(.loop-status:not(:empty))::before {
+    display: none;
+  }
+  .dj-app .wd-sync {
+    font-size: 10px;
+    min-height: 17px;
+  }
+}
+/* Landscape has enough space for readouts next to the knobs and one transport row. */
+@media (min-width: 520px) and (max-height: 540px), (min-width: 740px) and (max-height: 680px) {
+  :root {
+    --gutter: clamp(1px, calc(0.016 * (100vw - 520px)), 10px);
+    --wide-plus: clamp(0px, calc(var(--room) - 320px - var(--lights-space, 0px)), 198px);
+    --head-h: calc(29px + 0.18 * var(--wide-plus));
+    --wave-h: calc(25px + 0.25 * var(--wide-plus));
+    --pitch-h: calc(44px + 0.072 * var(--wide-plus));
+    --eq-h: calc(132px + 0.31 * var(--wide-plus));
+    --play-h: min(49px, calc(36px + 0.12 * var(--wide-plus)));
+    --monitor-h: calc(45px + 0.055 * var(--wide-plus));
+    --sync-w: clamp(112px, 20vw, 315px);
+  }
+  .dj-app .deck-row {
+    gap: 4px;
+  }
+  .dj-app .deck-row .card,
+  .dj-app .shared-transport {
+    border-radius: 5px;
+  }
+  .dj-app .deck-row .card > .card-header {
+    padding: 0 clamp(59px, 8vw, 102px) 0 5px;
+    height: var(--head-h);
+    gap: 6px;
+  }
+  .wd-deck-id {
+    height: clamp(21px, calc(var(--head-h) - 8px), 36px);
+    width: clamp(21px, calc(var(--head-h) - 8px), 36px);
+    font-size: clamp(13px, 2vw, 19px);
+    border-radius: 4px;
+  }
+  .wd-subline {
+    gap: 7px;
+    font-size: clamp(8px, 1.15vw, 11px);
+    line-height: 1.1;
+    letter-spacing: 0;
+  }
+  .wd-subline span:first-child {
+    font-size: inherit;
+    letter-spacing: 0.6px;
+  }
+  .wd-title {
+    gap: 1px;
+  }
+  .dj-app .deck-title {
+    font-size: clamp(11px, 1.57vw, 16px);
+    line-height: 1.17;
+  }
+  .dj-app .wd-left,
+  .dj-app .deck-bpm-readout {
+    font-size: clamp(15px, 2.13vw, 24px);
+    line-height: 1;
+    gap: 1px;
+  }
+  .dj-app .deck-bpm-readout {
+    top: calc(var(--head-h) / 2);
+    right: 6px;
+  }
+  .dj-app .wd-left small,
+  .dj-app .deck-bpm-readout small {
+    font-size: clamp(8px, 1.1vw, 10px);
+    letter-spacing: 0.3px;
+    line-height: 1;
+  }
+  .dj-app .deck-row .eq-controls {
+    grid-template-columns: 15% 28% 25% 12% 20%;
+    grid-template-rows: var(--wave-h) var(--pitch-h) var(--eq-h);
+    grid-template-areas: "overview overview overview overview overview" "strip strip strip strip strip" "loops fx eq volume preview";
+  }
+  .dj-app .deck-row .eq-controls-B {
+    grid-template-columns: 20% 12% 25% 28% 15%;
+    grid-template-areas: "overview overview overview overview overview" "strip strip strip strip strip" "preview volume eq fx loops";
+  }
+  .dj-app .deck-row .eq-controls .deck-control-strip {
+    display: flex;
+    flex-direction: row;
+    min-height: 0;
+    padding: 0 5px;
+    gap: 4px;
+  }
+  .dj-app .deck-row .eq-controls-B .deck-control-strip {
+    flex-direction: row-reverse;
+  }
+  .dj-app .deck-row .deck-control-strip .rotary-field {
+    flex: 0 0 86px;
+    width: 86px;
+    grid-template-columns: 44px auto;
+    column-gap: 3px;
+    row-gap: 0;
+  }
+  .dj-app .deck-row .pitch-control-group,
+  .dj-app .deck-row .eq-controls-A .pitch-control-group {
+    gap: 4px;
+  }
+  .dj-app .pitch-step-buttons,
+  .dj-app .bar-beats {
+    gap: 4px;
+  }
+  .dj-app .pitch-step-buttons .btn,
+  .dj-app .bar-beats button {
+    padding: 0;
+    height: clamp(30px, calc(var(--pitch-h) - 10px), 42px);
+    min-width: clamp(30px, 4.7vw, 48px);
+  }
+  .dj-app .bar-beats button {
+    width: clamp(68px, 8.2vw, 105px);
+    font-size: clamp(11px, 1.43vw, 13px);
+  }
+  .dj-app .deck-row .eq-controls .deck-beat-controls {
+    flex-direction: row !important;
+    gap: 7px;
+  }
+  .dj-app .deck-row .eq-controls-B .deck-beat-controls {
+    flex-direction: row-reverse !important;
+  }
+  .dj-app .bar-boxes {
+    gap: 3px;
+    flex-direction: column;
+  }
+  .dj-app .bar-boxes > span,
+  .dj-app .bar-boxes > span:first-child {
+    width: 13px;
+    height: 6px;
+  }
+  .dj-app .deck-row .deck-fx-section,
+  .dj-app .deck-row .deck-eq-section {
+    display: grid;
+    padding: 0;
+    grid-template-rows: repeat(3, minmax(44px, 1fr));
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    gap: 0;
+    position: relative;
+  }
+  .dj-app .deck-row .deck-eq-section .rotary-field,
+  .dj-app .deck-row .deck-fx-section .rotary-field {
+    grid-template-columns: 44px minmax(0, 1fr);
+    grid-template-rows: 1fr 1fr;
+    gap: 0 4px;
+    height: 44px;
+    padding-inline: clamp(1px, calc(3.3vw - 24px), 22px);
+  }
+  .dj-app .deck-row .deck-fx-section .rotary-field .rotary-control,
+  .dj-app .deck-row .deck-eq-section .rotary-field .rotary-control,
+  .dj-app .deck-row .deck-control-strip .rotary-field .rotary-control {
+    grid-area: 1/1/3/2;
+    width: 44px;
+    height: 44px;
+  }
+  .dj-app .deck-row .deck-eq-section .rotary-field .eq-label,
+  .dj-app .deck-row .deck-fx-section .rotary-field::before,
+  .dj-app .deck-row .deck-control-strip .rotary-field .eq-label {
+    grid-area: 1/2;
+    text-align: left;
+    align-self: end;
+    font-size: clamp(10px, 1.32vw, 13px);
+  }
+  .dj-app .deck-row .deck-eq-section .rotary-field .eq-value,
+  .dj-app .deck-row .deck-fx-section .rotary-field.without-label .eq-value,
+  .dj-app .deck-row .deck-control-strip .rotary-field .eq-value {
+    grid-area: 2/2;
+    text-align: left;
+    align-self: start;
+    font-size: clamp(10px, 1.35vw, 13px);
+    white-space: nowrap;
+  }
+  .dj-app .deck-row .deck-fx-knobs .rotary-field:before,
+  .dj-app .deck-row .deck-fx-knobs .rotary-field.is-killed:before {
+    display: none;
+  }
+  .dj-app .deck-row .deck-fx-knobs .eq-value,
+  .dj-app .deck-row .wd-effect {
+    display: contents;
+  }
+  .dj-app .wd-effect > span:first-child {
+    grid-area: 1/2;
+    align-self: end;
+    color: #c5cfdf;
+    font-size: clamp(10px, 1.32vw, 13px);
+  }
+  .dj-app .wd-effect > span + span {
+    grid-area: 2/2;
+    align-self: start;
+  }
+  .dj-app .wd-effect > span + span:before {
+    content: none;
+  }
+  .dj-app .deck-row .loop-buttons {
+    padding: 1px 3px;
+    gap: 2px;
+    justify-content: center;
+  }
+  .dj-app .deck-row .loop-buttons .btn {
+    height: min(44px, calc(var(--eq-h) / 4 - 6px));
+    min-height: 24px;
+    padding: 0;
+    font-size: clamp(10px, 1.36vw, 13px);
+  }
+  .dj-app .deck-row .loop-buttons::before {
+    display: none;
+  }
+  .dj-app .deck-row .loop-buttons .auto-loop-cycle {
+    font-size: clamp(9px, 1.23vw, 12px);
+    padding: 0;
+    letter-spacing: -0.3px;
+  }
+  .dj-app .deck-row .loop-buttons .loop-status {
+    line-height: 1;
+    letter-spacing: -0.3px;
+    font-size: clamp(8px, 1.04vw, 11px);
+  }
+  .dj-app .deck-row .volume-fader {
+    padding: 3px 0;
+    gap: 0;
+  }
+  .dj-app .volume-fader:after {
+    font-size: 9px;
+  }
+  .dj-app .deck-row .dj-fader-vertical,
+  .dj-app .deck-row .volume-fader-slot {
+    width: 40px;
+  }
+  .dj-app .deck-row .dj-fader-vertical {
+    --handle-width: 34px;
+    --handle-margin: -13px;
+  }
+  .dj-app .shared-transport {
+    margin: 1px 0 7px !important;
+  }
+  .dj-app .shared-transport-row {
+    display: grid;
+    grid-template-columns: auto auto minmax(50px, 1fr) auto auto;
+    gap: clamp(3px, 1vw, 12px);
+    padding: 0 6px;
+    height: var(--play-h);
+  }
+  .dj-app .shared-transport-row .cue-buttons {
+    grid-row: auto;
+    gap: 4px;
+    flex-direction: row;
+  }
+  .dj-app .shared-transport-row .btn {
+    height: calc(var(--play-h) - 4px);
+    font-size: clamp(11px, 1.6vw, 14px);
+    padding: 0 clamp(7px, 1.5vw, 18px);
+    min-width: 0;
+  }
+  .dj-app .shared-transport-row .shared-play-button {
+    width: clamp(74px, 12vw, 138px);
+  }
+  .dj-app .shared-play-button:before {
+    margin-right: 5px;
+  }
+  .dj-app .shared-crossfader {
+    grid-area: auto;
+  }
+  .dj-app .dj-fader-horizontal {
+    height: var(--play-h);
+    --handle-height: min(38px, calc(var(--play-h) - 4px));
+    --handle-margin: calc(4px - var(--handle-height)/2);
+  }
+  .dj-app .monitor-controls {
+    min-height: 0;
+    height: var(--monitor-h);
+    display: grid;
+    grid-template-columns: 1.15fr 0.8fr 0.8fr 1.25fr 1.25fr 1.25fr;
+    align-items: center;
+    padding: 0 var(--sync-w) 0 5px;
+    gap: 4px;
+  }
+  .dj-app .monitor-controls button {
+    min-height: 0;
+    font-size: clamp(10px, 1.42vw, 13px);
+    padding: 0;
+    height: calc(var(--monitor-h) - 12px);
+  }
+  .dj-app .monitor-controls .rotary-field,
+  .dj-app .monitor-controls .rotary-field:last-of-type {
+    grid-template-columns: 44px auto;
+    margin: 0 auto;
+    gap: 0 3px;
+    border: 0;
+    padding: 0;
+  }
+  .dj-app .monitor-controls .rotary-field .eq-label,
+  .dj-app .monitor-controls .rotary-field .eq-value {
+    font-size: clamp(10px, 1.3vw, 13px);
+    line-height: 1.18;
+  }
+  .wd-phones,
+  .dj-app .wd-sync:not(:empty)::before {
+    display: none;
+  }
+  .dj-app .wd-sync {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    min-height: 0;
+    width: var(--sync-w);
+    max-width: none;
+    line-height: 1.2;
+    height: var(--monitor-h);
+    font-size: clamp(10px, 1.23vw, 13px);
+    text-align: center;
+    padding: 2px 4px;
+    justify-content: center;
+    background: transparent;
+  }
+  .dj-app .shared-sample-control > small:not(:empty) {
+    position: absolute;
+    inset: auto 0 0;
+    pointer-events: none;
+    background: var(--panel);
+    line-height: 1;
+    font-size: 9px;
+  }
+}
+@media (min-width: 520px) and (max-width: 769px) and (max-height: 540px),
+  (min-width: 740px) and (max-width: 769px) and (max-height: 680px) {
+  :root {
+    --sync-w: clamp(90px, 16.5vw, 120px);
+  }
+  .dj-app .deck-row .eq-controls {
+    grid-template-columns: 17% 36% 32% 15%;
+    grid-template-areas: "overview overview overview preview" "strip strip strip strip" "loops fx eq volume";
+  }
+  .dj-app .deck-row .eq-controls-B {
+    grid-template-columns: 15% 32% 36% 17%;
+    grid-template-areas: "preview overview overview overview" "strip strip strip strip" "volume eq fx loops";
+  }
+  .dj-app .deck-row .deck-control-strip .rotary-field {
+    flex: 0 0 75px;
+    width: 75px;
+    gap: 0 2px;
+  }
+  .dj-app .pitch-step-buttons,
+  .dj-app .bar-beats {
+    gap: 2px;
+  }
+  .dj-app .deck-row .deck-control-strip .rotary-field .eq-label,
+  .dj-app .deck-row .deck-control-strip .rotary-field .eq-value {
+    font-size: 10px;
+  }
+  .dj-app .deck-row .eq-controls .deck-control-strip {
+    padding-inline: 2px;
+    gap: 2px;
+  }
+  .dj-app .deck-row .eq-controls .deck-beat-controls {
+    gap: 3px;
+  }
+  .dj-app .pitch-step-buttons .btn {
+    min-width: 28px;
+  }
+  .dj-app .bar-beats button {
+    width: clamp(52px, 9.75vw, 69px);
+    font-size: 10px;
+  }
+  .dj-app .bar-boxes > span,
+  .dj-app .bar-boxes > span:first-child {
+    width: 8px;
+  }
+  .dj-app .deck-row .loop-buttons .auto-loop-cycle {
+    letter-spacing: -0.6px;
+  }
+  .dj-app .deck-row .loop-buttons {
+    padding-inline: 1px;
+  }
+  .dj-app .deck-row .loop-buttons .loop-status {
+    font-size: 8px;
+  }
+  .dj-app .monitor-controls {
+    grid-template-columns: 1.02fr 0.67fr 0.67fr 1.14fr 1.14fr 1.14fr;
+    gap: 2px;
+    padding-left: 1px;
+  }
+  .dj-app .monitor-controls .rotary-field,
+  .dj-app .monitor-controls .rotary-field:last-of-type {
+    gap: 0;
+  }
+  .dj-app .wd-sync {
+    font-size: 9px;
+  }
+}
+
+@media (max-width: 739px) and (min-height: 709px) {
+  :root {
+    --extra: clamp(0px, calc((var(--room) - 627px) * 1.16), 272px);
+  }
+}
+@media (min-width: 740px) and (max-width: 1023px) and (min-height: 681px) {
+  .dj-app .deck-row .card > .card-header {
+    padding-right: 84px;
+  }
+}
+@media (max-width: 1023px) and (min-height: 681px) and (min-width: 740px),
+  (pointer: coarse) and (min-width: 1024px) {
+  .dj-app .deck-row .rotary-field .rotary-control,
+  .dj-app .monitor-controls .rotary-field .rotary-control {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+.dj-app .midi-status-footer {
+  padding: 0 var(--gutter) 8px;
+}
+
+/* Browser toolbars can reduce the usable height below the phone's nominal screen height. */
+@media (max-width: 519px) and (max-height: 563px) {
+  :root {
+    --head-h: 44px;
+    --wave-h: clamp(29px, calc(var(--room) - 449px), 40px);
+    --eq-h: clamp(166px, calc(var(--room) - 348px), 198px);
+    --beat-h: 31px;
+  }
+  .dj-app .deck-row .card > .card-header {
+    grid-template-rows: 56% 44%;
+    --badge: 21px;
+  }
+  .dj-app .wd-title,
+  .dj-app .wd-subline {
+    line-height: 1.05;
+  }
+  .dj-app .wd-subline,
+  .dj-app .wd-subline > span:first-child {
+    font-size: 8px;
+  }
+  .dj-app .wd-left,
+  .dj-app .deck-bpm-readout {
+    font-size: 16px;
+  }
+  .dj-app .deck-title {
+    font-size: 11px;
+  }
+  .dj-app .deck-row .loop-buttons .btn {
+    height: 30px;
+  }
+  .dj-app .shared-transport-row .dj-fader-horizontal {
+    height: 40px;
+    --handle-height: 34px;
+    --handle-margin: -13px;
+  }
+  .dj-app .deck-row .eq-controls .deck-control-strip {
+    padding-block: 0;
+  }
+}
+@media (max-width: 519px) and (max-height: 544px) {
+  .dj-app .deck-row .deck-eq-section .rotary-field,
+  .dj-app .deck-row .deck-fx-section .rotary-field {
+    position: relative;
+    grid-template-rows: 11px 44px;
+  }
+  .dj-app .deck-row .deck-eq-section .rotary-field .eq-value,
+  .dj-app .wd-effect > span + span {
+    grid-area: 2/1;
+    align-self: center;
+    justify-self: center;
+    z-index: 1;
+    background: #141a23c9;
+    font-size: 9px;
+    color: white;
+    line-height: 1.2;
+    padding: 1px;
+    border-radius: 3px;
+    pointer-events: none;
+  }
+  .dj-app .deck-row .deck-sample-knob .rotary-field:before {
+    content: none;
+  }
+  .dj-app .deck-row .deck-sample-knob .rotary-field.without-label .eq-value {
+    grid-area: 1/1;
+    align-self: center;
+  }
+  .dj-app .deck-row .deck-eq-section .rotary-field.is-killed .eq-value {
+    color: #ff9da0;
+  }
+  .dj-app .deck-row .loop-buttons:before {
+    display: none;
+  }
+  .dj-app .deck-row .loop-buttons .btn {
+    height: clamp(28px, calc(var(--eq-h) / 4 - 10px), 35px);
+  }
+}
+@media (max-width: 519px) and (max-height: 494px) {
+  :root {
+    --wave-h: 29px;
+    --beat-h: 28px;
+  }
+  .dj-app .deck-row .deck-control-strip .rotary-field {
+    min-height: 44px;
+  }
+}
+@media (min-width: 520px) and (max-height: 319px) {
+  :root {
+    --play-h: 33px;
+    --head-h: 28px;
+    --wave-h: clamp(22px, calc(var(--room) - 289px), 25px);
+  }
+}
+@media (min-width: 520px) and (max-height: 310px) {
+  :root {
+    --head-h: clamp(28px, calc(var(--room) - 261px), 44px);
+    --wave-h: var(--head-h);
+    --title-w: clamp(92px, 17vw, 159px);
+    --stats-w: clamp(93px, 14vw, 140px);
+  }
+  .dj-app .deck-row .card > .card-header {
+    position: absolute;
+    inset: 0 0 auto;
+    padding: 0 0 0 3px;
+    gap: 4px;
+    justify-content: flex-start !important;
+  }
+  .dj-app .wd-title {
+    flex: 0 0 calc(var(--title-w) - 31px);
+  }
+  .dj-app .deck-row .wd-deck-id {
+    width: 20px;
+    height: 21px;
+    font-size: 13px;
+  }
+  .dj-app .deck-row .card-header .wd-left {
+    position: absolute;
+    right: calc(var(--stats-w) * 0.53);
+  }
+  .dj-app .wd-left small {
+    font-size: 0;
+  }
+  .dj-app .wd-left small::before {
+    content: "Left";
+    font-size: 8px;
+  }
+  .dj-app .wd-left,
+  .dj-app .deck-bpm-readout {
+    font-size: 14px;
+  }
+  .dj-app .deck-bpm-readout {
+    right: 4px;
+  }
+  .dj-app .deck-row .wd-subline > span + span {
+    display: none;
+  }
+  .dj-app .deck-row .eq-controls .track-timeline {
+    grid-column: 1/-1;
+    margin-inline: var(--title-w) var(--stats-w);
+  }
+  .dj-app .deck-row .eq-controls {
+    grid-template-columns: 16% 32% 29% 12% 11%;
+    grid-template-areas: "overview overview overview overview overview" "strip strip strip strip strip" "loops fx eq volume preview";
+  }
+  .dj-app .deck-row .eq-controls-B {
+    grid-template-columns: 11% 12% 29% 32% 16%;
+    grid-template-areas: "overview overview overview overview overview" "strip strip strip strip strip" "preview volume eq fx loops";
+  }
+  .dj-app .deck-row .deck-fx-section .rotary-field,
+  .dj-app .deck-row .deck-eq-section .rotary-field {
+    gap: 0 1px;
+    padding: 0;
+  }
+  .dj-app .deck-row .dj-fader-vertical,
+  .dj-app .deck-row .volume-fader-slot {
+    width: 30px;
+    --handle-width: 28px;
+    --handle-margin: -10px;
+  }
+}
+
+@media (max-width: 519px) and (max-height: 514px) {
+  .dj-app .wd-sync {
+    min-height: 12px;
+    padding-block: 0;
+  }
+  .dj-app .wd-sync:not(:empty)::before {
+    padding: 0 3px;
+  }
+  .dj-app .deck-row .loop-buttons .loop-status {
+    font-size: 8px;
+  }
+}
+@media (max-width: 519px) and (max-height: 494px) {
+  :root {
+    --head-h: 42px;
+    --wave-h: 27px;
+  }
+  .dj-app .shared-transport-row .dj-fader-horizontal {
+    height: 36px;
+  }
+}
+
+@media (max-width: 739px), (max-height: 680px) {
+  .dj-app .deck-fx-knobs .rotary-field.is-killed .wd-effect > span + span {
+    text-decoration: underline;
+    text-underline-offset: 1px;
+  }
+}

@@ -29,6 +29,7 @@ const SampleKnob = ({ deck, channel, samples, control }) => {
 };
 
 const Mixer = ({ 
+  lightFader,
   fxSamples,
   sampleChannels,
   settings,
@@ -143,8 +144,9 @@ const Mixer = ({
     if (!Number.isFinite(nextToken)) nextToken = 0;
     nextToken += 1;
     syncRef.current = { token: nextToken, rafId: null };
+    const wasSyncing = current.followerDeck || syncActivityRef.current.getActiveDeck();
     syncActivityRef.current.clear();
-    if (message) setSyncStatus(message);
+    if (message) setSyncStatus(wasSyncing ? message : '');
   }, []);
 
   const isApplyingSyncSeek = React.useCallback((deck) => {
@@ -501,6 +503,14 @@ const Mixer = ({
       );
     }
   }, [crossfader, leftVolume, rightVolume, leftGainNode, rightGainNode, audioContext]);
+
+  // Observe the same position for touch, keyboard and MIDI. The lights can
+  // subscribe, but do not own a state setter or a reference to either gain.
+  React.useEffect(() => {
+    if (!lightFader) return;
+    lightFader.current.position = crossfader;
+    if (lightFader.current.receive) lightFader.current.receive(crossfader);
+  }, [crossfader, lightFader]);
 
   // Handle left analyzer creation
   const handleLeftAnalyserCreated = React.useCallback((analyzer) => {
@@ -956,7 +966,12 @@ const Mixer = ({
   if (!leftAutoLoopAvailability.enabled && !leftAutoLoopActive) leftAutoLoopDisabled = true;
   if (!rightAutoLoopAvailability.enabled && !rightAutoLoopActive) rightAutoLoopDisabled = true;
   let visibleSyncStatus = syncStatus;
-  if (!visibleSyncStatus && !syncAToB.enabled) visibleSyncStatus = syncAToB.reason;
+  if (!visibleSyncStatus) {
+    if (syncAToB.enabled && syncBToA.enabled) visibleSyncStatus = 'Choose which deck to match.';
+    else if (syncAToB.enabled) visibleSyncStatus = 'B leads. A can sync to B.';
+    else if (syncBToA.enabled) visibleSyncStatus = 'A leads. B can sync to A.';
+    else visibleSyncStatus = syncAToB.reason;
+  }
 
   const midiRef = React.useRef(null);
   const midiActionRef = React.useRef(null);
@@ -1242,12 +1257,12 @@ const Mixer = ({
                 <button id="deck-A-auto-loop" type="button" className="btn btn-sm btn-outline-info" disabled={leftAutoLoopDisabled}
                   aria-label={`Deck A Auto Loop, ${autoLoopBeats.left} measured beats`} aria-pressed={leftAutoLoopActive}
                   title={leftAutoLoopActive ? 'Exit Deck A Auto Loop' : leftAutoLoopAvailability.enabled ? `Start a ${autoLoopBeats.left}-beat loop at the current measured beat` : leftAutoLoopAvailability.reason}
-                  onClick={() => toggleAutoLoop('left')}>Auto {autoLoopBeats.left}{leftAutoLoopActive ? ' ●' : ''}</button>
+                  onClick={() => toggleAutoLoop('left')}>Auto{' '}{autoLoopBeats.left}{leftAutoLoopActive ? ' ●' : ''}</button>
                 <button type="button" className="btn btn-sm btn-outline-light auto-loop-cycle" disabled={!leftReady}
                   aria-label="Cycle Deck A Auto Loop length: 4, 8, then 16 measured beats" title="Choose the next Auto Loop length"
-                  onClick={() => cycleAutoLoop('left')}>›</button>
+                  onClick={() => cycleAutoLoop('left')}>4 / 8 / 16</button>
                 <small className="loop-status" title="Deck A loop positions">{leftMarkers.in === null ? 'No loop' : `In ${formatTime(leftMarkers.in)} / Out ${leftMarkers.out === null ? '—' : formatTime(leftMarkers.out)}`}</small>
-                {leftMarkers.message && <small role="status">{leftMarkers.message}</small>}
+                {leftMarkers.message && <small className="wd-loop-warning" role="status">{leftMarkers.message}</small>}
               </div>
             )}
             name="A"
@@ -1274,7 +1289,7 @@ const Mixer = ({
                 disabled={!syncAToB.enabled} aria-label="Sync Deck A to Deck B; B leads"
                 aria-pressed={activeSyncDeck === 'left'}
                 title={syncAToB.enabled ? 'Deck B leads: match Deck A tempo and align/start A on B’s next measured beat.' : syncAToB.reason}
-                onClick={() => startSync('left')}>Sync</button>
+                onClick={() => startSync('left')}>Sync to B</button>
             )}
             onPitchChange={(value) => changeDeckPitch('left', value, true)}
             onPitchAdjust={(delta) => { adjustDeckPitch('left', delta); pulsePitchStep('left', delta); }}
@@ -1299,12 +1314,12 @@ const Mixer = ({
                 <button id="deck-B-auto-loop" type="button" className="btn btn-sm btn-outline-info" disabled={rightAutoLoopDisabled}
                   aria-label={`Deck B Auto Loop, ${autoLoopBeats.right} measured beats`} aria-pressed={rightAutoLoopActive}
                   title={rightAutoLoopActive ? 'Exit Deck B Auto Loop' : rightAutoLoopAvailability.enabled ? `Start a ${autoLoopBeats.right}-beat loop at the current measured beat` : rightAutoLoopAvailability.reason}
-                  onClick={() => toggleAutoLoop('right')}>Auto {autoLoopBeats.right}{rightAutoLoopActive ? ' ●' : ''}</button>
+                  onClick={() => toggleAutoLoop('right')}>Auto{' '}{autoLoopBeats.right}{rightAutoLoopActive ? ' ●' : ''}</button>
                 <button type="button" className="btn btn-sm btn-outline-light auto-loop-cycle" disabled={!rightReady}
                   aria-label="Cycle Deck B Auto Loop length: 4, 8, then 16 measured beats" title="Choose the next Auto Loop length"
-                  onClick={() => cycleAutoLoop('right')}>›</button>
+                  onClick={() => cycleAutoLoop('right')}>4 / 8 / 16</button>
                 <small className="loop-status" title="Deck B loop positions">{rightMarkers.in === null ? 'No loop' : `In ${formatTime(rightMarkers.in)} / Out ${rightMarkers.out === null ? '—' : formatTime(rightMarkers.out)}`}</small>
-                {rightMarkers.message && <small role="status">{rightMarkers.message}</small>}
+                {rightMarkers.message && <small className="wd-loop-warning" role="status">{rightMarkers.message}</small>}
               </div>
             )}
             name="B"
@@ -1331,7 +1346,7 @@ const Mixer = ({
                 disabled={!syncBToA.enabled} aria-label="Sync Deck B to Deck A; A leads"
                 aria-pressed={activeSyncDeck === 'right'}
                 title={syncBToA.enabled ? 'Deck A leads: match Deck B tempo and align/start B on A’s next measured beat.' : syncBToA.reason}
-                onClick={() => startSync('right')}>Sync</button>
+                onClick={() => startSync('right')}>Sync to A</button>
             )}
             onPitchChange={(value) => changeDeckPitch('right', value, true)}
             onPitchAdjust={(delta) => { adjustDeckPitch('right', delta); pulsePitchStep('right', delta); }}
@@ -1393,21 +1408,22 @@ const Mixer = ({
           </div>
         </div>
         <div className="monitor-controls">
-          <button type="button" id="split-cue" className="btn btn-sm btn-outline-info" aria-pressed={monitor.enabled} aria-describedby="split-cue-help" onClick={() => changeMonitor('enabled', !monitor.enabled)}>{monitor.enabled ? 'Split cue: On' : 'Split cue: Off'}</button>
+          <span className="wd-phones"><i aria-hidden="true"></i> Monitor</span>
+          <button type="button" id="split-cue" title="With a DJ splitter, headphones use the left channel and speakers use the right. Off plays the stereo master." className="btn btn-sm btn-outline-info" aria-pressed={monitor.enabled} aria-describedby="split-cue-help" onClick={() => changeMonitor('enabled', !monitor.enabled)}>{monitor.enabled ? 'Split cue: On' : 'Split cue: Off'}</button>
           <button type="button" className="btn btn-sm btn-outline-light" aria-pressed={monitor.left} onClick={() => changeMonitor('left', selected => !selected)}>PFL A</button>
           <button type="button" className="btn btn-sm btn-outline-light" aria-pressed={monitor.right} onClick={() => changeMonitor('right', selected => !selected)}>PFL B</button>
-          <RotaryControl id="monitor-mix" label="PH Mix" accessibleName="PH Mix" title="Cue → master in headphones"
+          <RotaryControl id="monitor-mix" label="Cue mix" accessibleName="PH Mix" title="Cue → master in headphones"
             min={0} max={1} step={0.01} value={monitor.mix}
             onChange={value => changeMonitor('mix', value)} formatValue={value => Number(value).toFixed(2)} />
-          <RotaryControl id="monitor-volume" label="PH Vol" accessibleName="PH Vol"
+          <RotaryControl id="monitor-volume" label="Phones" accessibleName="PH Vol"
             min={0} max={1} step={0.01} value={monitor.volume}
             onChange={value => changeMonitor('volume', value)} formatValue={value => Number(value).toFixed(2)} />
           <RotaryControl id="monitor-masterVolume" label="Master" accessibleName="Master volume"
             min={0} max={1} step={0.01} value={monitor.masterVolume}
             onChange={value => changeMonitor('masterVolume', value)} formatValue={value => Number(value).toFixed(2)} />
-          <small id="split-cue-help">DJ splitter: LEFT headphones · RIGHT speakers (mono). PH Mix: cue → master. Off: stereo master.</small>
+          <small id="split-cue-help" className="visually-hidden">DJ splitter: LEFT headphones · RIGHT speakers (mono). PH Mix: cue → master. Off: stereo master.</small>
         </div>
-        <small className="visually-hidden" role="status">{visibleSyncStatus}</small>
+        <small className="wd-sync" role="status">{visibleSyncStatus}</small>
       </div>
     </div>
   );

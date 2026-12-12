@@ -3,13 +3,15 @@ import ReactDOM from "react-dom";
 import "../utils/audio.js";
 import Crate from "./crate.jsx";
 import Mixer from "./mixer.jsx";
+import LightsPreview from "./lights-preview.jsx";
 import ButterVisualizer from "./butter.jsx";
 
 const SETTINGS_KEY = 'webdeckdj.performance.v1';
 const DEFAULT_SETTINGS = {
-  background: true,
-  waveform: true,
-  spectrum: true,
+  lightsPreview: true,
+  background: false,
+  waveform: false,
+  spectrum: false,
   automaticAnalysis: true,
   detailedTimeline: true
 };
@@ -204,19 +206,29 @@ const SharedHelp = ({ midiApi, midiStatus }) => {
         aria-labelledby="shared-dj-help-button"
         hidden={!isOpen}
       >
-        <strong>Track timelines — both decks</strong>
+        <strong>Mixing with WebDeckDJ</strong>
         <nav className="help-navigation mb-3" aria-label="Site navigation">
           <a href="./dj.html" className="btn btn-sm btn-primary">DJ</a>
           <a href="./index.html" className="btn btn-sm btn-primary">Itunes</a>
           <a href="https://getfrom.net/cms/soundboard.php" className="btn btn-sm btn-primary">Soundboard</a>
         </nav>
-        <p>The full-song overview runs left (start) to right (end). Click or tap to seek; use Left/Right to move five seconds, or Home/End. Seeking keeps the current play/pause state. The white line is the playhead; brighter bars have been played. Each vertical waveform preview runs top to bottom and scrolls upward during playback. Its corner button switches between 35 seconds (five above the fixed playhead, thirty below) and 8 seconds (two above, six below). Waveforms reuse the full-file detailed timeline data; measured beat ticks sit at the edge.</p>
-        <p>Each loaded track is analyzed in full locally by the pinned Degara worker. BPM follows playback speed; Sync uses measured beat ticks, not an invented grid. The gear starts or terminates automatic analysis work for both decks.</p>
-        <p>Set Cue saves this deck's current position; Cue returns there and pauses (initially the start). Loading another track clears that deck's cue and loop. Loop In saves the start; Loop Out must be later, enables the loop, and a second press exits. Auto Loop starts on a measured beat; its arrow cycles 4, 8, and 16 measured beats. Missing or insufficient measured ticks disables/rejects it. Seeking outside an active loop exits it and keeps play/pause unchanged. Loop timing uses media events and a playing-only deadline, not sample-accurate audio scheduling.</p>
-        <p>Samples1 and Samples2 share the imported sample bank but select and play independently, so both can overlap. Turn either knob or use arrow keys to select silently; click, Enter or Space restarts only that channel. Select Sample and Preview in the crate continue to operate Samples1. Add Samples MP3 Directory keeps samples separate from music. No clip plays automatically.</p>
-        <p>Each deck has two independent, serial audio FX slots. Turn a knob to select Filter, Echo, Reverb, Flanger, Phaser, or Beatgrid; click, Enter, or Space to switch to strength, then repeat to return to selection. Selecting an effect resets that slot to dry. Beatgrid is a buffered beat-repeat aligned to the deck's measured map and chosen downbeat; it stays unavailable until measured BPM exists.</p>
-        <p>Click Bass, Mid or Treble once (or Enter/Space) to toggle band kill. The selected rotary gain is retained; dragging or arrow keys adjust it without toggling kill. Kill applies -40 dB to the existing shelf/peak filter, not perfect isolated-band silence or a master mute.</p>
-        <p className="mb-1">Frequency color shows the strongest band:</p>
+        <p><strong>Crate.</strong> Choose a folder or add MP3s. Search filters tracks and folder names in the current directory. Select a track and tap Load A or Load B. The deck loads paused and asks before replacing a playing track. Manage contains remote audio and removal options.</p>
+        <p><strong>Waveforms.</strong> Tap the overview to seek, or focus it and use Left and Right to jump five seconds. Home and End jump to either end. The vertical view scrolls past a fixed playhead. Tap its time label to switch between 8 and 35 seconds.</p>
+        <p><strong>Beat matching.</strong> Each deck measures beats locally. BPM follows the playback speed. Tap Set beat 1 on the downbeat to correct the count. With B playing, Sync to B matches A to B and aligns A with the next beat. Sync to A does the reverse. Settings controls automatic analysis and extra visuals.</p>
+        <p><strong>Cues and loops.</strong> Set Cue marks the current position. Cue returns there and pauses. Press In and then Out to loop a section. Press the lit loop button to exit. For a measured loop, tap 4 / 8 / 16 to choose a length, then Auto to start or stop. Seeking outside a loop exits it. Loading a new track clears that deck’s cue and loop.</p>
+        <p><strong>Monitoring.</strong> With a DJ splitter, enable Split cue for headphones on the left and mono speakers on the right. Select PFL A or PFL B to hear a deck before its fader. Cue mix blends that signal with the master in your headphones. Phones adjusts headphone volume. Turn Split cue off for a stereo master.</p>
+        <p><strong>Lights.</strong> The preview follows the audience mix, including samples. Choose Bass, Mids, Highs or All. Headphone cues stay private. You can hide the panel in Settings.</p>
+        <p><strong>Audio FX.</strong> Choose a strip effect and set Music controls to Effect mix. Each row connects a frequency band to a control. Level follows volume, Hit catches attacks, Flow follows slower swells and Step changes between two values on strong hits. Negative amounts make a control dip on louder notes.</p>
+        <p><strong>Mixing.</strong> Try Three bands for five LEDs per band on a 15-LED strip. Tidal sparks puts a meteor over waves. Aurora fade blends two patterns. Depth at zero gives the original pattern. Close Audio FX to use the same fader as Audio mix.</p>
+        <p><strong>Light blends.</strong> Choose Shoreline or pair two patterns with Blend with. Cue A or Cue B previews one pattern privately against the master. Link DJ fader follows the mixer and MIDI. Move fully to one end and use Load A or Load B to change the hidden pattern. Keep A or Keep B returns to one pattern.</p>
+        <p><strong>Practice.</strong> In the crate, choose Lights practice. Load Window Seat on A and Paper Lanterns on B. Both are 24 seconds at 120 BPM. Try a slow fade from A to B with Shoreline linked, choose Kick flip for short pulses or try Side step to swap the end colors on strong bass hits.</p>
+        <p><strong>Mix files.</strong> Open mix loads a pattern and its audio routes from Lights. Save file takes your edits back. Try a mix recalls recent mixes during this session. Your strip settings stay local.</p>
+        <p><strong>Connect a strip.</strong> Save any layered scene you need in Lights and disconnect there first. Choose Connect Bluetooth, then Music Strip. The strip immediately follows the master mix. Keep current effect uses the running effect. A layered scene keeps following the music until you choose Replace scene.</p>
+        <p><strong>LED count.</strong> Enter the number of LEDs on your strip and press Enter or tap away. Open Audio FX to set it before connecting. This browser remembers the confirmed count for that strip. Forget count clears the preference for future connections.</p>
+        <p><strong>Live controls.</strong> Live means the strip is connected. In Effect mix, the main percentage shows the strongest routed input. Each row shows the resulting preview value. With one control selected, the main percentage shows the last confirmed level. Disconnect restores the authored settings and keeps the effect.</p>
+        <p><strong>Samples.</strong> Add samples imports a separate folder of clips. Turn either sample knob to select a clip, then tap to play or restart it. Both channels can play at once. Select Sample and Preview Sample in the crate use channel 1.</p>
+        <p><strong>FX and EQ.</strong> Turn either FX knob to choose Filter, Echo, Reverb, Flanger, Phaser or Beatgrid. Press it to adjust strength and press again to choose an effect. Changing the effect resets strength to zero. Beatgrid repeats audio using the measured beat map. Tap Bass, Mid or Treble to cut that band by 40 dB and tap again to restore its gain. Keyboard users can turn knobs with arrow keys and press them with Enter or Space.</p>
+        <p className="mb-1">Spectrum colors indicate the strongest band.</p>
         <ul>
           <li><span style={{ color: '#FF3262' }}>■</span> Bass</li>
           <li><span style={{ color: '#FFAA00' }}>■</span> Low-mid</li>
@@ -251,6 +263,8 @@ const App = () => {
   const [leftTrack, setLeftTrack] = React.useState(null);
   const [rightTrack, setRightTrack] = React.useState(null);
   const crateMidiRef = React.useRef(null);
+  // One-way readout shared by the mixer and the optional lights panel.
+  const lightFader = React.useRef({ position: 50, receive: null });
   const registerCrateMidiActions = React.useCallback((actions) => {
     crateMidiRef.current = actions;
   }, []);
@@ -325,6 +339,7 @@ const App = () => {
             style={{ color: "#fff" }}
           >
             <Mixer 
+              lightFader={lightFader}
               fxSamples={fxSamples}
               sampleChannels={[samples1, samples2]}
               settings={settings}
@@ -338,21 +353,23 @@ const App = () => {
                onMidiStatusChange={setMidiStatus}
             />
 
-            <Crate 
+            {settings.lightsPreview && <LightsPreview lightFader={lightFader} hasTrack={Boolean(leftTrack || rightTrack)} />}
+
+            <Crate
+              leftTrack={leftTrack}
+              rightTrack={rightTrack}
               onFxSamplesChange={setFxSamples}
               selectedFxId={samples1.selectedId}
               onSelectFx={samples1.select}
               onPreviewFx={samples1.trigger}
               onSelectLeftTrack={handleSelectLeftTrack}
-               onSelectRightTrack={handleSelectRightTrack}
-               onRegisterMidiActions={registerCrateMidiActions}
-               onMidiDirectoryModeChange={setCrateDirectoryMode}
+              onSelectRightTrack={handleSelectRightTrack}
+              onRegisterMidiActions={registerCrateMidiActions}
+              onMidiDirectoryModeChange={setCrateDirectoryMode}
             />
-            {midiStatusMessage && <p className={`midi-status-footer${midiStatus?.lighting?.code === 'error' || midiStatus?.code === 'error' ? ' text-warning' : ''}`}
-              role="status" aria-live="polite">{midiStatusMessage}</p>}
           </div>
         </div>
-        
+
         <footer className="dj-tools" aria-label="DJ tools">
           <SharedHelp midiApi={midiApi} midiStatus={midiStatus} />
           {audioContext && (
@@ -362,6 +379,8 @@ const App = () => {
             />
           )}
         </footer>
+        {midiStatusMessage && <p className={`midi-status-footer${midiStatus?.lighting?.code === 'error' || midiStatus?.code === 'error' ? ' text-warning' : ''}`}
+          role="status" aria-live="polite">{midiStatusMessage}</p>}
       </div>
     </div>
   );

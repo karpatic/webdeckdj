@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
+import { homedir } from 'node:os';
+import path from 'node:path';
 import vm from 'node:vm';
 
 const root = new URL('../', import.meta.url);
@@ -87,7 +89,9 @@ test('shipped UI wires pitch feedback, persistent sync blink, bottom MIDI status
 });
 
 test('actual EQ component exposes active pitch icons and dispatches one exact GUI adjustment plus cancellation', async () => {
-  const esbuild = require('/home/carlos/Documents/hermes/node_modules/esbuild');
+  const esbuild = require(process.env.ESBUILD_MODULE || require.resolve('esbuild', {
+    paths: [process.cwd(), path.join(homedir(), 'hermes'), '/usr/local/lib']
+  }));
   const ReactHarness = {
     createElement(type, props, ...children) {
       return { type, props: { ...(props || {}), children } };

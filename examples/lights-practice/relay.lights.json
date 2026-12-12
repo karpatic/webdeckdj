@@ -1,0 +1,32 @@
+{
+  "format": "lights-mix",
+  "version": 2,
+  "name": "Relay",
+  "pattern": {
+    "lightMode": "statictri",
+    "speed": 50,
+    "colorOne": 16747026,
+    "colorTwo": 1193574,
+    "colorThree": 16747026
+  },
+  "mix": {
+    "depth": 92,
+    "sensitivity": 100,
+    "routes": [
+      {
+        "layer": 0,
+        "field": "colorOne",
+        "band": "bass",
+        "shape": "step",
+        "amount": -100
+      },
+      {
+        "layer": 0,
+        "field": "colorThree",
+        "band": "bass",
+        "shape": "step",
+        "amount": 100
+      }
+    ]
+  }
+}

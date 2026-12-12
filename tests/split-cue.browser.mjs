@@ -3,7 +3,7 @@
 import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
-const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox'] });
+const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox', '--mute-audio'] });
 try {
   const page = await browser.newPage();
   page.on("pageerror", error => console.error(error.message));
@@ -72,11 +72,12 @@ try {
         const range = document.createRange(); range.selectNodeContents(label);
         return { text: label.textContent, mode: getComputedStyle(label).writingMode,
           lines: range.getClientRects().length, fits: label.scrollWidth <= label.clientWidth,
-          above: r.bottom <= k.top, visible: r.x >= 0 && r.right <= innerWidth };
+          beside: r.left >= k.right - 0.5 && r.top < k.bottom && r.bottom > k.top,
+          visible: r.x >= 0 && r.right <= innerWidth };
       });
       assert.equal(layout.mode, 'horizontal-tb', JSON.stringify(layout));
       assert.equal(layout.lines, 1, JSON.stringify(layout));
-      assert.ok(layout.fits && layout.above && layout.visible, JSON.stringify(layout));
+      assert.ok(layout.fits && layout.beside && layout.visible, JSON.stringify(layout));
     }
     const bounds = await page.evaluate(() => ({ width: innerWidth, scroll: document.documentElement.scrollWidth }));
     const monitorBounds = await page.locator('.monitor-controls').boundingBox();

@@ -2,6 +2,7 @@ import React from "react";
 
 const DEFAULT_PRESET_NAME = 'Cope - The Neverending Explosion of Red Liquid Fire';
 const PERFORMANCE_OPTIONS = [
+  ['lightsPreview', 'Lights preview'],
   ['background', 'Background visualizer'],
   ['waveform', 'Realtime waveform'],
   ['spectrum', 'Transformed visualization'],
@@ -9,96 +10,94 @@ const PERFORMANCE_OPTIONS = [
   ['detailedTimeline', 'Detailed track timeline']
 ];
 
+// These UMD libraries register globals. Share pending requests across rapid
+// toggles and let the next enable retry just the missing scripts.
+const pending = new Map();
+function loadLibrary(name, pkg) {
+  const library = () => window[name]?.default || window[name];
+  if (library()) return Promise.resolve(library());
+  if (pending.has(name)) return pending.get(name);
+  const script = document.createElement('script');
+  script.src = 'https://cdn.jsdelivr.net/npm/' + pkg + '/lib/' + name + '.min.js';
+  const request = new Promise((resolve, reject) => {
+    script.onload = script.onerror = () => {
+      script.remove();
+      pending.delete(name);
+      if (library()) resolve(library());
+      else reject(new Error(name + ' failed to load'));
+    };
+    document.head.appendChild(script);
+  });
+  pending.set(name, request);
+  return request;
+}
+
 const ButterVisualizer = ({ settings, onSettingChange }) => {
   const [settingsOpen, setSettingsOpen] = React.useState(false);
   const [currentPresetName, setCurrentPresetName] = React.useState('');
   const [visualizerError, setVisualizerError] = React.useState('');
   const controlsRef = React.useRef(null);
   const settingsButtonRef = React.useRef(null);
-  const visualizerRef = React.useRef(null);
-  const visualizerCanvasRef = React.useRef(null);
-  const presetIndexRef = React.useRef(0);
-  const presetNamesRef = React.useRef([]);
-  const presetsRef = React.useRef(null);
+  const canvasRef = React.useRef(null);
+  const session = React.useRef(null);
   const backgroundEnabled = settings.background;
 
-  // Prepare the renderer and presets only when enabled. Reuse one renderer across
-  // toggles: recreating WebGL contexts would accumulate GPU resources.
   React.useEffect(() => {
     if (!backgroundEnabled) return;
-    const canvas = visualizerCanvasRef.current;
-    const audioContext = window.dj.audio.getAudioContext();
-    const butterchurn = window.butterchurn?.default || window.butterchurn;
-    if (!canvas || !audioContext || !butterchurn) {
-      setVisualizerError('Background visualizer is unavailable. Deck controls still work.');
-      return;
-    }
-
-    try {
-      if (!visualizerRef.current) {
+    let stopped = false, cleanup;
+    const start = async () => {
+      if (!session.current) {
+        setVisualizerError('');
+        const presetsPackage = 'butterchurn-presets@2.4.7';
+        const [engine, standard, extra] = await Promise.all([
+          loadLibrary('butterchurn', 'butterchurn@2.6.7'),
+          loadLibrary('butterchurnPresets', presetsPackage),
+          loadLibrary('butterchurnPresetsExtra', presetsPackage).catch(() => null)
+        ]);
+        if (stopped) return;
+        const presets = { ...standard.getPresets(), ...(extra?.getPresets ? extra.getPresets() : {}) };
+        const names = Object.keys(presets);
+        if (!names.length) throw new Error('No background presets available');
+        const index = Math.max(0, names.indexOf(DEFAULT_PRESET_NAME));
+        const canvas = canvasRef.current;
         canvas.width = window.innerWidth;
         canvas.height = window.innerHeight;
-        visualizerRef.current = butterchurn.createVisualizer(audioContext, canvas, {
-          width: window.innerWidth,
-          height: window.innerHeight,
-          pixelRatio: window.devicePixelRatio,
-          textureRatio: 1
+        const visualizer = engine.createVisualizer(window.dj.audio.getAudioContext(), canvas, {
+          width: canvas.width, height: canvas.height, pixelRatio: window.devicePixelRatio, textureRatio: 1
         });
+        visualizer.loadPreset(presets[names[index]], 0);
+        session.current = { visualizer, presets, names, index };
+        setCurrentPresetName(names[index]);
       }
-      const visualizer = visualizerRef.current;
-      if (!presetsRef.current) {
-        const standard = window.butterchurnPresets?.default || window.butterchurnPresets;
-        const extra = window.butterchurnPresetsExtra?.default || window.butterchurnPresetsExtra;
-        const presets = {
-          ...standard.getPresets(),
-          ...(extra?.getPresets ? extra.getPresets() : {})
-        };
-        const presetNames = Object.keys(presets);
-        presetsRef.current = presets;
-        presetNamesRef.current = presetNames;
-        if (presetNames.length > 0) {
-          const requestedIndex = presetNames.indexOf(DEFAULT_PRESET_NAME);
-          const initialIndex = requestedIndex >= 0 ? requestedIndex : 0;
-          presetIndexRef.current = initialIndex;
-          visualizer.loadPreset(presets[presetNames[initialIndex]], 0.0);
-          setCurrentPresetName(presetNames[initialIndex]);
-        }
-      }
-      setVisualizerError('');
-      let frameId;
-      let stopped = false;
-      const renderFrame = () => {
-        if (stopped) return;
+
+      // Keep the WebGL renderer and preset across toggles. Only the master
+      // tap, animation loop and resize listener belong to this run.
+      const { visualizer } = session.current;
+      const master = window.dj.getOutputRouter().master;
+      const resize = () => visualizer.setRendererSize(window.innerWidth, window.innerHeight);
+      const draw = () => {
         visualizer.render();
-        frameId = requestAnimationFrame(renderFrame);
+        frame = requestAnimationFrame(draw);
       };
-      const handleResize = () => {
-        visualizer.setRendererSize(window.innerWidth, window.innerHeight);
+      resize();
+      visualizer.connectAudio(master);
+      let frame = requestAnimationFrame(draw);
+      window.addEventListener('resize', resize);
+      setVisualizerError('');
+      cleanup = () => {
+        cancelAnimationFrame(frame);
+        window.removeEventListener('resize', resize);
+        visualizer.disconnectAudio(master);
       };
-      handleResize();
-      frameId = requestAnimationFrame(renderFrame);
-      window.addEventListener('resize', handleResize);
-      return () => {
-        stopped = true;
-        cancelAnimationFrame(frameId);
-        window.removeEventListener('resize', handleResize);
-      };
-    } catch (error) {
+    };
+    start().catch(error => {
+      if (stopped) return;
       console.error('Background visualizer setup failed:', error);
-      setVisualizerError('Background visualizer is unavailable. Deck controls still work.');
-    }
-  }, [backgroundEnabled]);
-
-  // Analyse the audience mix after channel/crossfader/master gain, including samples.
-  // Butterchurn disconnects only its own input destination, preserving audible outputs.
-  React.useEffect(() => {
-    if (!backgroundEnabled || !visualizerRef.current) return;
-    const visualizer = visualizerRef.current;
-    const master = window.dj.getOutputRouter().master;
-    visualizer.connectAudio(master);
-
+      setVisualizerError('Background visualizer unavailable. Toggle it off and on to retry. Deck controls still work.');
+    });
     return () => {
-      visualizer.disconnectAudio(master);
+      stopped = true;
+      if (cleanup) cleanup();
     };
   }, [backgroundEnabled]);
 
@@ -120,26 +119,24 @@ const ButterVisualizer = ({ settings, onSettingChange }) => {
   };
 
   const changePreset = (direction) => {
-    if (!backgroundEnabled || !visualizerRef.current || !presetsRef.current) return;
-    const names = presetNamesRef.current;
-    if (names.length === 0) return;
-    let index = presetIndexRef.current + direction;
-    if (index >= names.length) index = 0;
-    if (index < 0) index = names.length - 1;
-    presetIndexRef.current = index;
-    visualizerRef.current.loadPreset(presetsRef.current[names[index]], 1.0);
-    setCurrentPresetName(names[index]);
+    const active = session.current;
+    if (!backgroundEnabled || !active) return;
+    const { names, index, presets, visualizer } = active;
+    active.index = (index + direction + names.length) % names.length;
+    const name = names[active.index];
+    visualizer.loadPreset(presets[name], 1.0);
+    setCurrentPresetName(name);
   };
-  const presetControlsDisabled = !backgroundEnabled || !currentPresetName;
+  const presetControlsDisabled = !backgroundEnabled || !currentPresetName || Boolean(visualizerError);
 
   return (
     <div>
       <canvas
-        ref={visualizerCanvasRef}
+        ref={canvasRef}
         className="visualizer-backdrop"
         aria-hidden="true"
         style={{
-          display: backgroundEnabled && !visualizerError ? "block" : "none",
+          display: !presetControlsDisabled ? "block" : "none",
           position: "fixed",
           top: 0,
           left: 0,
@@ -208,7 +205,8 @@ const ButterVisualizer = ({ settings, onSettingChange }) => {
             >Next preset</button>
           </div>
           {currentPresetName && <small className="d-block mt-2">{currentPresetName}</small>}
-          {visualizerError && <p className="small mt-2 mb-0" role="status">{visualizerError}</p>}
+          {backgroundEnabled && !currentPresetName && !visualizerError && <small role="status">Loading visuals…</small>}
+          {backgroundEnabled && visualizerError && <p className="small mt-2 mb-0" role="status">{visualizerError}</p>}
         </div>
       </div>
     </div>

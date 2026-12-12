@@ -251,6 +251,11 @@ const Deck = ({
   }, [gainNode, name]);
 
   const trackTitle = track?.file?.name.replace(/\.[^/.]+$/, "") || "";
+  let remaining = 0;
+  if (Number.isFinite(progress.duration) && Number.isFinite(progress.currentTime)) {
+    remaining = Math.max(0, progress.duration - progress.currentTime);
+  }
+  const playbackState = !track ? 'Empty' : isPlaying ? 'Playing' : progress.currentTime > 0 ? 'Paused' : 'Ready';
   // Parent state clears on replacement; this identity guard prevents even a
   // transient old-track marker paint before that effect commits.
   const timelineMarkers = markers && markers.trackUrl === track?.url ? markers : null;
@@ -258,10 +263,17 @@ const Deck = ({
   return (
     <div className="card bg-dark">
       <div className="card-header d-flex justify-content-between align-items-center">
-        <h5 className="deck-title" title={trackTitle}>
-          <span>Deck{name}{trackTitle ? ":" : ""}</span>
-          {trackTitle && <span className="deck-track-title">{trackTitle}</span>}
-        </h5>
+        <div className="wd-deck-id"><span className="visually-hidden">Deck </span>{name}</div>
+        <div className="wd-title">
+          <div className="wd-subline">
+            <span className={isPlaying ? "wd-live" : ""}>{playbackState}</span>
+            {track && <span>{formatTime(progress.currentTime)} / {formatTime(progress.duration)}</span>}
+          </div>
+          <h5 className="deck-title" title={trackTitle}>
+            <span className="deck-track-title">{trackTitle || 'Load from the crate'}</span>
+          </h5>
+        </div>
+        <div className="wd-left"><small>Remaining</small>{formatTime(remaining)}</div>
       </div>
       <div className="card-body">
 

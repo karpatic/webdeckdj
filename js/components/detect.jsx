@@ -322,12 +322,12 @@ const BeatDetector = ({
           aria-live="polite"
           title={result ? 'Effective BPM at the current playback rate; Degara beat light follows measured tick times.' : detail}
         >
-          [bpm: {bpmValue}]</span>
+          <small>BPM</small>{bpmValue}</span>
         <div className="bar-beats">
           {syncControl}
           <button type="button" onClick={markDownbeat} disabled={!result || !result.ticks.length}
             aria-label={`Deck ${name}: set beat 1`}
-            title="First detected beat is assumed to be beat 1. Tap to correct it; snaps to the nearest measured beat.">down</button>
+            title="First detected beat is assumed to be beat 1. Tap to correct it; snaps to the nearest measured beat.">Set beat 1</button>
         </div>
       </div>
       <span className="bar-boxes" role="img"

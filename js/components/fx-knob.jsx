@@ -130,7 +130,12 @@ const FxKnob = ({ deck, slot, rack, beatAvailable, midiFxRef, onMidiFxStateChang
         onChange={changeValue}
         accessibleName={name}
         title="Turn or use arrows for the displayed mode; click, Enter, or Space switches mode. Selecting an effect resets strength to zero."
-        formatValue={() => display}
+        formatValue={() => (
+            <span className="wd-effect" title={display}>
+              <span>{effect.label}</span>
+              <span>{beatgridUnavailable ? 'N/A' : strength + '%'}</span>
+            </span>
+        )}
     />
   );
 };

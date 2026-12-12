@@ -320,9 +320,7 @@ const analyzeAudioFile = (audioFile, signal) => {
     const audioContext = window.dj.audio.getAudioContext();
     const fileReader = new FileReader();
     const abortError = () => new DOMException('Timeline analysis cancelled', 'AbortError');
-    const checkCancelled = () => {
-      if (signal?.aborted) throw abortError();
-    };
+    // handleAbort rejects immediately. A later decode or batch can just return.
     const cleanup = () => signal?.removeEventListener('abort', handleAbort);
     const handleAbort = () => {
       if (fileReader.readyState === 1) fileReader.abort();
@@ -337,12 +335,12 @@ const analyzeAudioFile = (audioFile, signal) => {
     
     fileReader.onload = async (event) => {
       try {
-        checkCancelled();
+        if (signal?.aborted) return;
         // Decode the audio data
         const arrayBuffer = event.target.result;
         const audioBuffer = await audioContext.decodeAudioData(arrayBuffer);
         // Native decoding cannot be interrupted, but no preparation follows an abort.
-        checkCancelled();
+        if (signal?.aborted) return;
         
         // Get audio channel data - use first channel (left) for visualization
         const channelData = audioBuffer.getChannelData(0);
@@ -363,7 +361,7 @@ const analyzeAudioFile = (audioFile, signal) => {
           // Yield so a settings change can cancel a long file between bounded batches.
           if (i % 24 === 0) {
             await new Promise((resume) => setTimeout(resume, 0));
-            checkCancelled();
+            if (signal?.aborted) return;
           }
           const start = Math.floor(i * channelData.length / sampleCount);
           const nextIndex = i + 1;
@@ -495,15 +493,6 @@ const analyzeFrequencyBands = (sampleData, sampleRate) => {
   return bandEnergies.map(energy => energy / totalEnergy);
 };
 
-/**
- * Draws the full track waveform visualization
- * @param {Array} waveformData - Array of min/max amplitude values
- * @param {Array} peaks - Array of peak values
- * @param {HTMLCanvasElement} canvas - Canvas to draw on
- * @param {Number} progress - Current playback position (0-1)
- * @param {Number} duration - Total track duration in seconds
- * @param {Array} frequencyData - Optional array of frequency band data
- */
 const positiveModulo = (value, divisor) => {
   let normalized = value % divisor;
   normalized += divisor;
@@ -546,7 +535,22 @@ const drawHorizontalMarker = (ctx, x, height, color, label, dashed) => {
   ctx.restore();
 };
 
-const drawTrackWaveform = (waveformData, peaks, canvas, progress, duration, frequencyData, result = null, downbeatIndex = 0, markers = null) => {
+const deckColors = {
+  A: { played: '#cdffff', future: '#4bd8fa' },
+  B: { played: '#ffe2bc', future: '#ff935d' }
+};
+
+/**
+ * Draws the full track waveform visualization
+ * @param {Array} waveformData - Array of min/max amplitude values
+ * @param {Array} peaks - Array of peak values
+ * @param {HTMLCanvasElement} canvas - Canvas to draw on
+ * @param {Number} progress - Current playback position (0-1)
+ * @param {Number} duration - Total track duration in seconds
+ * @param {Array} frequencyData - Optional array of frequency band data
+ */
+const drawTrackWaveform = (waveformData, peaks, canvas, progress, duration, frequencyData, result = null, downbeatIndex = 0, markers = null, deck = 'A') => {
+  const colors = deckColors[deck] || deckColors.A;
   if (!canvas || !waveformData || !waveformData.length) return;
   
   try {
@@ -627,7 +631,7 @@ const drawTrackWaveform = (waveformData, peaks, canvas, progress, duration, freq
       const isPlayed = i <= playedSegments;
       
       // Tint the waveform itself, not a solid played-area overlay.
-      const barColor = isPlayed ? '#03dac6' : '#58949e';
+      const barColor = isPlayed ? colors.played : colors.future;
       ctx.globalAlpha = 1;
       
       // Draw the actual amplitude vertically at this left-to-right time position.
@@ -666,7 +670,7 @@ const drawTrackWaveform = (waveformData, peaks, canvas, progress, duration, freq
         if (show) {
           const x = time / duration * canvas.width;
           const length = level === 2 ? 15 : level === 1 ? 10 : 5;
-          ctx.strokeStyle = level === 2 ? '#f5d76e' : level === 1 ? '#7ff4e7' : '#03dac6';
+          ctx.strokeStyle = level === 2 ? '#f5d76e' : level === 1 ? '#bfcddd' : '#637689';
           ctx.lineWidth = level === 2 ? 1.5 : 1;
           ctx.beginPath();
           ctx.moveTo(x, canvas.height - length);
@@ -761,6 +765,7 @@ const drawScrollingTrack = (canvas, currentTime, duration, result, waveform = nu
   if (envelope && waveform.duration > 0 && envelope.maximum > 0) {
     const pointsPerSecond = envelope.count / waveform.duration;
     // One horizontal amplitude bar per screen row, using cached mean-square energy.
+    const colors = deckColors[deck] || deckColors.A;
     const halfWidth = Math.max(0, width / 2 - 12);
     for (let row = 0; row < height; row += 1) {
       const nextRow = row + 1;
@@ -776,7 +781,7 @@ const drawScrollingTrack = (canvas, currentTime, duration, result, waveform = nu
         const extent = amplitude * halfWidth;
         const offset = from - start;
         const span = to - from;
-        ctx.fillStyle = from < currentTime ? '#03dac6' : '#58949e';
+        ctx.fillStyle = from < currentTime ? colors.played : colors.future;
         ctx.fillRect(width / 2 - extent, offset * scale, extent * 2, span * scale);
       }
     }
@@ -812,7 +817,7 @@ const drawScrollingTrack = (canvas, currentTime, duration, result, waveform = nu
     const y = offset * scale;
     const level = getBeatTickLevel(i, downbeatIndex);
     const length = level === 2 ? 22 : level === 1 ? 15 : 9;
-    ctx.strokeStyle = level === 2 ? '#f5d76e' : level === 1 ? '#7ff4e7' : '#03dac6';
+    ctx.strokeStyle = level === 2 ? '#f5d76e' : level === 1 ? '#bfcddd' : '#637689';
     ctx.lineWidth = level === 2 ? 1.5 : 1;
     ctx.beginPath();
     // Both decks face the shared center seam.

@@ -6,10 +6,13 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { readFile } from 'node:fs/promises';
+import { homedir } from 'node:os';
 import path from 'node:path';
 
 const require = createRequire(import.meta.url);
-const esbuild = require(process.env.ESBUILD_MODULE || '/home/carlos/Documents/hermes/node_modules/esbuild');
+const esbuild = require(process.env.ESBUILD_MODULE || require.resolve('esbuild', {
+  paths: [process.cwd(), path.join(homedir(), 'hermes'), '/usr/local/lib']
+}));
 const puppeteer = require(process.env.PUPPETEER_MODULE || '/usr/local/lib/node_modules/puppeteer');
 const root = new URL('../', import.meta.url);
 const assets = process.env.BUTTER_TEST_ASSETS;
@@ -29,6 +32,10 @@ try {
   await page.setViewport({ width: 320, height: 240 });
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
+  // Use the two real pinned libraries below. A missing optional extra
+  // preset pack must leave WebGL and the standard presets functional.
+  await page.setRequestInterception(true);
+  page.on('request', request => request.url().startsWith('https:') ? request.abort() : request.continue());
   await page.setContent('<div id="root"></div>');
   for (const file of ['react.js', 'react-dom.js', 'butterchurn.js', 'presets.js']) {
     await page.addScriptTag({ path: path.join(assets, file) });
@@ -77,11 +84,13 @@ try {
     const router = window.dj.getOutputRouter();
     // Same analyser -> channel/crossfade gain -> master and analyser -> PFL
     // topology used by deck.jsx; distinct stereo tones expose channel collapse.
-    const deck = (side, frequency) => {
-      const buffer = ctx.createBuffer(2, ctx.sampleRate, ctx.sampleRate);
+    const deck = (side, cycles) => {
+      // Use whole cycles in Butterchurn's 1024-frame window so the stereo
+      // downmix has the same RMS regardless of when an analyser read starts.
+      const buffer = ctx.createBuffer(2, 1024, ctx.sampleRate);
       for (let channel = 0; channel < 2; channel++) {
         const data = buffer.getChannelData(channel);
-        for (let i = 0; i < data.length; i++) data[i] = 0.2 * Math.sin(2 * Math.PI * (frequency + channel * 110) * i / ctx.sampleRate);
+        for (let i = 0; i < data.length; i++) data[i] = 0.2 * Math.sin(2 * Math.PI * (cycles + channel * 2) * i / data.length);
       }
       const source = ctx.createBufferSource();
       source.buffer = buffer;
@@ -96,8 +105,8 @@ try {
       source.start();
       return { source, analyser, gain };
     };
-    const left = deck('left', 220);
-    const right = deck('right', 550);
+    const left = deck('left', 5);
+    const right = deck('right', 12);
     const baselineEdges = [...edges];
     const library = window.butterchurn.default || window.butterchurn;
     const createVisualizer = library.createVisualizer.bind(library);

@@ -102,7 +102,8 @@ const Track = ({
       trackWaveform.frequencyData,
       beatMap && beatMap.result,
       beatMap && beatMap.downbeatIndex,
-      markers
+      markers,
+      name
     );
   }, [
     detailedTimeline,
@@ -118,6 +119,7 @@ const Track = ({
     markers && markers.in,
     markers && markers.out,
     markers && markers.active,
+    name,
     track
   ]);
 
@@ -168,7 +170,8 @@ const Track = ({
             trackWaveform.frequencyData,
             beatMap && beatMap.result,
             beatMap && beatMap.downbeatIndex,
-            markers
+            markers,
+            name
           );
         }
       }
@@ -180,14 +183,10 @@ const Track = ({
     const observer = new ResizeObserver(handleResize);
     observer.observe(canvas);
     return () => observer.disconnect();
-  }, [progress.currentTime, progress.duration, trackWaveform, track, detailedTimeline, beatMap, markers]);
+  }, [progress.currentTime, progress.duration, trackWaveform, track, detailedTimeline, beatMap, markers, name]);
 
 
   const timelineAnalyzing = detailedTimeline && trackWaveform.analyzing;
-  let remainingTime = 0;
-  if (Number.isFinite(progress.duration) && Number.isFinite(progress.currentTime)) {
-    remainingTime = Math.max(0, progress.duration - progress.currentTime);
-  }
 
   return (
     <div className="track-timeline">
@@ -234,13 +233,6 @@ const Track = ({
             <span className="visually-hidden">Analyzing track...</span>
           </div>
         )}
-        <small className="track-time-readout">
-          <span title="Current playback time">{formatTime(progress.currentTime)}</span>
-          <span aria-hidden="true"> / </span>
-          <span title="End / total duration">{formatTime(progress.duration)}</span>
-          <span aria-hidden="true"> / </span>
-          <span title="Time remaining">{formatTime(remainingTime)}</span>
-        </small>
       </div>
     </div>
   );
