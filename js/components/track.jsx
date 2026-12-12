@@ -1,5 +1,4 @@
 import React from "react";
-import "../utils/visual.js";
 
 const getNormalizedProgress = ({ currentTime, duration }) => {
   if (!Number.isFinite(currentTime) || !Number.isFinite(duration) || duration <= 0) return 0;

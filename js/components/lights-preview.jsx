@@ -376,10 +376,14 @@ const LightsPreview = ({ hasTrack, lightFader }) => {
       <div className="strip-actions">
         <button type="button" id="lights-fx-toggle" aria-controls="lights-fx" aria-expanded={editing}
           disabled={!preview} onClick={() => setEditing(open => !open)}>
-          <i className="bi bi-sliders" aria-hidden="true"></i>Audio FX
+          <svg aria-hidden="true" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M2 5h5m4 0h11M2 12h11m4 0h5M2 19h3m4 0h13M9 3v4m6 3v4M7 17v4" />
+          </svg>Audio FX
         </button>
         <button type="button" id="lights-connect" disabled={!preview || locked} onClick={toggleConnection}>
-          <i className="bi bi-bluetooth" aria-hidden="true"></i>{connectionLabel}
+          <svg aria-hidden="true" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M5 6l13 12-6 4V2l6 4L5 18" />
+          </svg>{connectionLabel}
         </button>
       </div>
       {showLink && <div className="strip-link">

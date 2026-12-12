@@ -1186,15 +1186,6 @@ body button:focus-visible,
   .dj-app .crate-track-actions .btn:hover {
     background: #223243;
   }
-  .dj-app .crate-track-actions .btn i {
-    display: none;
-  }
-  .dj-app .crate-track-actions .btn-primary::after {
-    content: "Load A";
-  }
-  .dj-app .crate-track-actions .btn-success::after {
-    content: "Load B";
-  }
   .dj-app .crate-browser .list-group-item {
     font-size: 13px;
     padding: 11px 8px;

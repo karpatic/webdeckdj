@@ -169,11 +169,11 @@ const Crate = ({ leftTrack, rightTrack, onSelectLeftTrack, onSelectRightTrack, o
         onClick={() => setMobileActionKey(null)}>
         <button type="button" className="btn btn-primary" aria-label={`Load left to Deck A: ${trackName}`}
           title="Load left — Deck A" onClick={event => { event.stopPropagation(); loadSelectedTrack('left'); }}>
-          <i className="bi bi-box-arrow-in-left" aria-hidden="true"></i>
+          Load A
         </button>
         <button type="button" className="btn btn-success" aria-label={`Load right to Deck B: ${trackName}`}
           title="Load right — Deck B" onClick={event => { event.stopPropagation(); loadSelectedTrack('right'); }}>
-          <i className="bi bi-box-arrow-in-right" aria-hidden="true"></i>
+          Load B
         </button>
       </div>}
     </div>;
