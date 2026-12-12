@@ -11,6 +11,6 @@ For a one-deck exercise, play Paper Lanterns with **Kick flip**. Listen for the 
 
 ## One effect, two opposite routes
 
-Save [Relay](relay.lights.json) and use **Audio FX → Open mix** in WebDeckDJ, or **Music response → Open mix** in Lights. Play Window Seat. Each strong bass attack passes an amber light from one end to the other. The middle five LEDs stay blue on a 15-LED strip.
+Choose **Try a mix → Relay** in either app or import the [mix file](relay.lights.json). Play Window Seat. Each strong bass attack passes an amber light from one end to the other. The middle five LEDs stay blue on a 15-LED strip.
 
 You can also build it from **Static Tri-Color**. Use amber on both ends and blue in the middle. Set Depth to 92% and Sensitivity to 100%. Use two routes, both listening to **Bass → Step**. Set Color 1 to −100% and Color 3 to +100%. Remove the middle route. As one end comes up the other falls, so the strip moves without pulsing as a whole. Try changing both responses to Flow for a continuous handoff.

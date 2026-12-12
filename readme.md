@@ -23,11 +23,12 @@ Open **Audio FX → Try a mix → Shoreline**, turn on **Link DJ fader** and sli
 | Three bands | Bass, mids and highs each drive one third of the strip. With 15 LEDs that gives five per band. |
 | Tidal sparks | Bass moves Pacifica, high hits reveal a Meteor, mids extend its trail and an attached Breath modifier fades back on high notes. |
 | Aurora fade | Bass fades from Plasma to Aurora. High hits briefly reveal Plasma underneath. |
+| Relay | Strong bass hits alternate the amber ends while the middle stays blue. Only two colors change. |
 | Shoreline | Fade between Three bands and Tidal sparks while both listen to the master. |
 | Kick flip | Each bass attack brings in warm colors over blue waves, then fades out. |
 | Side step | Strong bass attacks exchange the two end colors. The middle stays violet. |
 
-For a smaller message, save [Relay](examples/lights-practice/relay.lights.json) and use **Open mix**. It uses two opposing Bass Step routes on Static Tri-Color. The amber light moves between the ends of the strip while the middle stays blue. Only the two outer color values change.
+[Relay](examples/lights-practice/relay.lights.json) uses two opposing Bass Step routes on Static Tri-Color. Choose it under **Try a mix** in either app, or use the file to test **Open mix**.
 
 Each row connects a band to one effect or layer control. **Level** follows loudness, **Hit** picks out attacks, **Flow** follows slower swells and **Step** switches between two values on strong attacks. Step rests at zero after a period of quiet. It responds to the music independently of BPM analysis. A positive amount follows the input. A negative amount dips on loud notes. Use **+ Route** for another input, including a second input on the same control. The colored value shows the combined preview result. The main meter shows the strongest routed input.
 

@@ -45,6 +45,15 @@ export const examples = [
       route(2, 'opacity', 'bass', 'level', 75), route(2, 'opacity', 'highs', 'hit', -25),
       route(1, 'speed', 'mids', 'flow', 85)
     ]}
+  },
+  {
+    name: 'Relay',
+    description: 'Each bass hit passes amber light between the ends. The middle stays blue.',
+    pattern: effectPatch('statictri', {colorOne: 0xff8a12, colorTwo: 0x123666, colorThree: 0xff8a12}),
+    mix: {depth: 92, sensitivity: 100, routes: [
+      route(0, 'colorOne', 'bass', 'step', -100),
+      route(0, 'colorThree', 'bass', 'step', 100)
+    ]}
   }
 ];
 

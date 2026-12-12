@@ -34,6 +34,15 @@ export function musicMovesBlend(mix) {
   return Boolean(mix?.blend && mix.depth && mix.routes.some(r => r.field === 'blend' && r.amount));
 }
 
+// A zero position always hides B. At the other end, a route can still
+// move the balance towards A, so it is only free if that route is dry.
+export function hiddenSide(mix) {
+  if (!mix?.blend) return null;
+  if (mix.blend.position === 0) return 'right';
+  if (mix.blend.position === 100 && !musicMovesBlend(mix)) return 'left';
+  return null;
+}
+
 // Return the IDs on the B side of the fader, including child modifiers.
 export function upperIds(layers, blend) {
   const start = layers.findIndex(node => node.id === blend.layer);

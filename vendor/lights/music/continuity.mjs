@@ -1,5 +1,4 @@
-import {upperIds} from './blend.mjs';
-import {hiddenSide} from './pair.mjs';
+import {hiddenSide, upperIds} from './blend.mjs';
 
 // Moving a fader can create a new object for the same set of effects.
 // Keep their clocks across those edits, never across a new stack.

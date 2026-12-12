@@ -3,7 +3,8 @@
 import { effects, effectPatch } from './catalog.mjs';
 import { normalizePattern } from './codec.mjs';
 import { defaultMix, maxRoutes, validateMix } from './mapping.mjs';
-import { mixName, musicMovesBlend, upperIds } from './blend.mjs';
+import { hiddenSide, mixName, upperIds } from './blend.mjs';
+export { hiddenSide };
 
 const registry = new Map(effects.map(effect => [effect.name, effect]));
 
@@ -116,15 +117,6 @@ function unpack(item, side) {
     routes: routes.filter(r => r.layer ? keep(r.layer) : r.field === side + 'Level'),
     shared: routes.filter(r => r.field === 'brightness' || r.field === 'blend')
   };
-}
-
-// A zero position always hides B. At the other end, a route can still
-// move the balance towards A, so it is only free if that route is dry.
-export function hiddenSide(mix) {
-  if (!mix?.blend) return null;
-  if (mix.blend.position === 0) return 'right';
-  if (mix.blend.position === 100 && !musicMovesBlend(mix)) return 'left';
-  return null;
 }
 
 // Keep the active side's exact node IDs, seeds and routes so its animation

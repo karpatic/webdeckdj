@@ -6,6 +6,7 @@ import { changes, mapping, renderFrame } from '../js/lights/output.mjs';
 import { createRenderer } from '../vendor/lights/engine.mjs';
 import { decodeMixFile, sceneTuple } from '../vendor/lights/music/codec.mjs';
 import { defaultMix } from '../vendor/lights/music/mapping.mjs';
+import { examples } from '../vendor/lights/music/examples.mjs';
 
 const bytes = await readFile(new URL('../vendor/lights/renderer.wasm', import.meta.url));
 const profile = pattern => ({ pattern, base: 80, count: 15, maxCurrent: 3000, colorOrder: 'GRB' });
@@ -196,7 +197,10 @@ test('Solid Color retains dynamics under the firmware limiter and leaves 15 LEDs
 
 test('Relay swaps the two ends with one color update and holds between hits', async () => {
   const file = new URL('../examples/lights-practice/relay.lights.json', import.meta.url);
-  const { pattern, mix } = decodeMixFile(await readFile(file, 'utf8'));
+  const { name, pattern, mix } = decodeMixFile(await readFile(file, 'utf8'));
+  const menu = examples.find(item => item.name === name);
+  assert.deepEqual(menu.pattern, pattern);
+  assert.deepEqual(menu.mix, mix);
   const output = mapping(profile(pattern), 'mix', mix);
   const play = step => renderFrame(output, 1, { bass: { step } });
   const first = play(0), second = play(1);
